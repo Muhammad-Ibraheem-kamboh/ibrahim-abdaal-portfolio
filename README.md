@@ -1,6 +1,6 @@
 # Ibrahim Abdaal (Muhammad Ibraheem) — Portfolio
 
-Official engineering & builder portfolio of **Muhammad Ibraheem (Ibrahim Abdaal)** — BS Mathematics student at **IBA Karachi**, AI-native systems builder, and Co-Founder & Operations Partner of **TechForAll**.
+Official engineering & builder portfolio of **Muhammad Ibraheem (Ibrahim Abdaal)** — BS Mathematics student at **IBA Karachi**, AI-native systems builder, and Founder & Operations LEAD of **TechForAll**.
 
 ## Highlights
 
