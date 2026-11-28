@@ -10,7 +10,7 @@ import { Reveal } from "@/components/ui/Reveal";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Ibrahim Abdaal (Muhammad Ibraheem): from rural Mehrabpur, Sindh to Akhuwat College Kasur, IBA Karachi BS Mathematics, and Co-Founder of TechForAll.",
+    "Ibrahim Abdaal (Muhammad Ibraheem): from rural Mehrabpur, Sindh to Akhuwat College Kasur, IBA Karachi BS Mathematics, and Founder of TechForAll.",
   alternates: {
     canonical: "/about",
   },

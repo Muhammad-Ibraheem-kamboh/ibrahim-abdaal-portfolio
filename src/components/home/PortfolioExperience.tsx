@@ -723,7 +723,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                   Initiative
                 </div>
                 <div className="hero-stat-value mt-1.5 text-base sm:text-lg font-bold text-ink">
-                  Co-Founder, TechForAll
+                  Founder, TechForAll
                 </div>
               </div>
             </div>
@@ -1168,10 +1168,10 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                     />
                     <h3 className="text-lg sm:text-xl font-bold text-ink tracking-tight">TechForAll</h3>
                     <div className="mt-1 text-[11px] font-mono uppercase tracking-[0.14em] text-accent">
-                      Co-Founder &amp; Operations Partner · Active Initiative
+                      Founder · Active Initiative
                     </div>
                     <p className="mt-2 text-sm text-copy leading-relaxed">
-                      Co-founded alongside Lead Software Architect Anas Mujahid to put tuition-free digital skills,
+                      Founded alongside Lead Software Architect Anas Mujahid to put tuition-free digital skills,
                       mentorship, and community compute access within reach of students across Sindh.
                     </p>
                   </li>
@@ -1588,7 +1588,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
               <div className="border-b border-line pb-4">
                 <div className="text-lg font-extrabold tracking-tight">Muhammad Ibraheem (Abdaal)</div>
                 <div className="mt-1 text-muted">
-                  BS Mathematics @ IBA Karachi · AI-Native Systems Builder · Co-Founder, TechForAll
+                  BS Mathematics @ IBA Karachi · AI-Native Systems Builder · Founder, TechForAll
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-accent">
                   <span>{PROFILE.email}</span>
@@ -1621,7 +1621,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                 </h4>
                 <ul className="space-y-2 text-copyStrong">
                   <li>
-                    <strong className="text-ink">TechForAll (Co-Founder &amp; Operations Partner):</strong> Tuition-free
+                    <strong className="text-ink">TechForAll (Founder):</strong> Tuition-free
                     tech access &amp; shared community compute across Sindh alongside Lead Architect Anas Mujahid.
                   </li>
                   <li>

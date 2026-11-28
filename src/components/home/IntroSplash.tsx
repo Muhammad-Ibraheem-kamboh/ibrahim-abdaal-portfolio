@@ -237,7 +237,7 @@ export function IntroSplash({ onComplete }: { onComplete: () => void }) {
             showDetails ? "is-in" : ""
           }`}
         >
-          BS Mathematics student at IBA Karachi &amp; Co-Founder of TechForAll — turning real campus and community
+          BS Mathematics student at IBA Karachi &amp; Founder of TechForAll — turning real campus and community
           problems into working AI, software, and offline tools.
         </p>
 

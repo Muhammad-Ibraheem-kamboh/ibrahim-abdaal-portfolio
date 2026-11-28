@@ -61,7 +61,7 @@ export const PROFILE = {
   },
   originNarrative: [
     "From rural Mehrabpur, Sindh to Akhuwat College Kasur on a full merit scholarship, now studying Mathematics at IBA Karachi.",
-    "Driven by the belief that knowledge must create opportunity, I co-founded TechForAll to provide tuition-free tech education and hardware access to youth across Sindh.",
+    "Driven by the belief that knowledge must create opportunity, I founded TechForAll to provide tuition-free tech education and hardware access to youth across Sindh.",
     "As a builder, I fuse mathematical logic with AI-powered execution to ship high-impact software — from offline peer-to-peer communication tools to AI university assistants.",
   ],
   education: [
@@ -161,12 +161,12 @@ export const PROFILE = {
   leadershipAndPrograms: [
     {
       id: "techforall-role",
-      title: "Founder & Operations Partner / Youth Programs & Student Logistics Lead",
+      title: "Founder / Youth Programs & Student Logistics Lead",
       organization: "TechForAll",
       period: "Ongoing",
       category: "Leadership",
       summary:
-        "Co-founded a social impact initiative expanding tuition-free technical education and shared community compute access across Pakistan alongside Lead Software Architect Anas Mujahid.",
+        "Founded a social impact initiative expanding tuition-free technical education and shared community compute access across Pakistan alongside Lead Software Architect Anas Mujahid.",
     },
     {
       id: "lahore-science-mela",

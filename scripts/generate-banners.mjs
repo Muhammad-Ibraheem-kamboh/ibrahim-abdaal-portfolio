@@ -199,7 +199,7 @@ renderBanner(
         Muhammad Ibrahim <span class="serif" style="font-weight:400;color:#52525B;">/ Abdaal</span>
       </h1>
       <p style="margin-top:14px;font-size:20px;color:#3F3F46;line-height:1.45;">
-        BS Mathematics @ IBA Karachi · Akhuwat College Scholar · Co-Founder, TechForAll
+        BS Mathematics @ IBA Karachi · Akhuwat College Scholar · Founder, TechForAll
       </p>
       <div style="margin-top:20px;display:inline-flex;gap:12px;align-items:center;">
         <span class="mono" style="font-size:13px;padding:7px 14px;border-radius:999px;background:#F4F4F5;border:1px solid #E4E4E7;color:#18181B;">github.com/Muhammad-Ibraheem-kamboh</span>

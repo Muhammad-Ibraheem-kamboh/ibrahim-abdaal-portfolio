@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     template: "%s | Ibrahim Abdaal (Muhammad Ibraheem)",
   },
   description:
-    "Official portfolio of Ibrahim Abdaal (Muhammad Ibraheem) — BS Mathematics student at IBA Karachi, AI & software builder, defensive cybersecurity learner, and Co-Founder of TechForAll.",
+    "Official portfolio of Ibrahim Abdaal (Muhammad Ibraheem) — BS Mathematics student at IBA Karachi, AI & software builder, defensive cybersecurity learner, and Founder of TechForAll.",
   keywords: [
     "Ibrahim Abdaal",
     "Muhammad Ibraheem",
@@ -79,7 +79,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Ibrahim Abdaal (Muhammad Ibraheem) — Builder & Software Developer",
     description:
-      "BS Mathematics student at IBA Karachi turning real campus and community bottlenecks into working AI, Android, and systems software. Co-Founder of TechForAll.",
+      "BS Mathematics student at IBA Karachi turning real campus and community bottlenecks into working AI, Android, and systems software. Founder of TechForAll.",
     url: "/",
     siteName: "Ibrahim Abdaal Portfolio",
     locale: "en_US",
@@ -97,7 +97,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Ibrahim Abdaal (Muhammad Ibraheem) — Builder & Developer",
     description:
-      "BS Mathematics @ IBA Karachi · TechForAll Co-Founder · AI, Android & Systems Builder",
+      "BS Mathematics @ IBA Karachi · TechForAll Founder · AI, Android & Systems Builder",
     images: ["/banners/og-1200x630.png"],
   },
 };
@@ -120,7 +120,7 @@ const PERSON_JSON_LD = JSON.stringify({
       image: `${SITE_URL}/images/portraits/ibraheem-real.jpeg`,
       jobTitle: "BS Mathematics Student & Full-Stack / AI Systems Builder",
       description:
-        "BS Mathematics student at IBA Karachi exploring AI, software development, defensive cybersecurity, and mathematics, and Co-Founder of TechForAll.",
+        "BS Mathematics student at IBA Karachi exploring AI, software development, defensive cybersecurity, and mathematics, and Founder of TechForAll.",
       email: `mailto:${PROFILE.email}`,
       homeLocation: {
         "@type": "Place",

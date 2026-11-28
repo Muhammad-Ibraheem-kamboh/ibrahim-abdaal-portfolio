@@ -58,14 +58,14 @@ export const PROJECTS: ProjectItem[] = [
     slug: "techforall",
     title: "TechForAll — Tuition-Free Tech Access & Operations",
     shortTitle: "TechForAll",
-    subtitle: "Co-founded social impact initiative expanding compute & technical learning in Pakistan",
+    subtitle: "Founder-led social impact initiative expanding compute & technical learning in Pakistan",
     category: "impact",
     categoryLabel: "Social Impact & Operations",
     portfolioCategories: ["social-impact", "web-portals"],
     tier: "impact",
     year: "2026",
-    status: "Active · Co-Founder & Operations Partner",
-    role: "Co-Founder & Operations Partner / Youth Programs & Student Logistics Lead",
+    status: "Active · Founder",
+    role: "Founder / Youth Programs & Student Logistics Lead",
     featured: true,
     liveUrl: "https://tech-for-all-mauve.vercel.app/",
     comingSoonNote:
@@ -80,15 +80,15 @@ export const PROJECTS: ProjectItem[] = [
     ],
     techIcons: ["/icons/tech/react-light.svg"],
     summary:
-      "Growing up walking 3 to 4 km just to touch a computer in rural Sindh made digital access personal. TechForAll is the social impact initiative I co-founded alongside Lead Software Architect Anas Mujahid to organize tuition-free foundational tech learning and practical compute access for underserved students.",
+      "Growing up walking 3 to 4 km just to touch a computer in rural Sindh made digital access personal. TechForAll is the social impact initiative I founded, collaborating with Lead Software Architect Anas Mujahid, to organize tuition-free foundational tech learning and practical compute access for underserved students.",
     problem:
       "Talented students across Pakistan's smaller towns like Mehrabpur often possess grit and analytical ability but lack structured mentorship, shared hardware access, and clear learning pathways.",
     architectureSummary:
-      "While Anas Mujahid leads the software platform architecture, I focus on organizational operations, student onboarding logistics, beginner curriculum alignment, and bridging academic communities with hands-on workshops.",
+      "While Anas Mujahid leads the software platform architecture, I founded TechForAll and lead organizational operations, student onboarding logistics, beginner curriculum alignment, and bridging academic communities with hands-on workshops.",
     aiWorkflowNote:
       "Applies structured operational playbooks and community feedback loops to keep student onboarding friction-free and accessible.",
     securityAndHonestyNotes: [
-      "Verified live deployment at tech-for-all-mauve.vercel.app credits Muhammad Ibraheem as Founder & Operations Partner / Youth Programs & Student Logistics Lead alongside Anas Mujahid.",
+      "Verified live deployment at tech-for-all-mauve.vercel.app showcases Muhammad Ibraheem as Founder (Youth Programs & Student Logistics Lead) alongside Lead Software Architect Anas Mujahid.",
       "Unpublished internal repository links are intentionally omitted; visual capture comes directly from the live Vercel prototype.",
     ],
     systemAnatomy: [
@@ -99,7 +99,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     verifiedHighlights: [
       "Direct extension of lived experience from Mehrabpur to Akhuwat College Kasur and IBA Karachi.",
-      "Co-founded collaboration splitting Operations & Youth Programs (Ibraheem) and Software Architecture (Anas Mujahid).",
+      "Founder-led initiative splitting Organizational Leadership & Youth Programs (Ibraheem) and Software Architecture (Anas Mujahid).",
       "Live web prototype deployed and publicly inspectable on Vercel.",
     ],
   },
