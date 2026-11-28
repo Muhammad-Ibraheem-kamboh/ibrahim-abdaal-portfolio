@@ -1,0 +1,56 @@
+# Ibrahim Abdaal (Muhammad Ibraheem) — Portfolio
+
+Official engineering & builder portfolio of **Muhammad Ibraheem (Ibrahim Abdaal)** — BS Mathematics student at **IBA Karachi**, AI-native systems builder, and Co-Founder & Operations Partner of **TechForAll**.
+
+## Highlights
+
+- **Bespoke Dual Theme System**: Precision Dark Mode (`#11120f` charcoal + `#c8f169` electric lime) paired with a Daylight Architectural Light Mode (`#f5f4ee` alabaster + `#3f6212` botanical lime) with zero-FOUC persistence.
+- **Interactive 3D Hero Sphere**: Custom Canvas 3D Fibonacci Lattice Particle Sphere reacting smoothly to mouse tilt and theme switches.
+- **SEO & Structured Data**: Canonical route metadata, dynamic `sitemap.xml` / `robots.txt`, OpenGraph cards, and Schema.org `Person` & `WebSite` JSON-LD markup.
+- **Hardened API Layer**:
+  - `POST /api/v1/contact`: Streaming 16 KB body limit before buffering, strict Zod v4 schema validation + CRLF control-char defense, per-IP bounded sliding-window rate limiter, client-scoped TTL `Idempotency-Key` cache, off-screen honeypot trap, and RFC 9457 `application/problem+json` error responses.
+  - `GET /api/v1/projects`: Filterable, searchable, paginated case study catalog.
+  - `GET /api/v1/health`: Non-sensitive service status endpoint.
+
+## Stack
+
+- **Framework**: Next.js 16 (App Router, Turbopack), React 19, TypeScript
+- **Styling**: Tailwind CSS v4 (`@theme inline`) + custom motion & CSS variables
+- **Validation & Security**: Zod v4, CSP, HSTS, `X-Frame-Options: DENY`, `Permissions-Policy`, `Referrer-Policy`
+
+## Featured Builds
+
+1. **TechForAll** — Tuition-free digital skills, mentorship, and shared community compute across Sindh.
+2. **MindPulse AI (Blinkr)** — Privacy-first on-device 6DoF head pose & eye-strain telemetry studio.
+3. **Khabar** — Android (Kotlin / Jetpack Compose) campus announcement triage with ML Kit OCR & AES-GCM keystore security.
+4. **Apex Windows Optimizer Pro** — Loopback Node.js + PowerShell WMI/CIM Windows diagnostics & RAM tuner.
+5. **Clean Urdu & English Typography** — Chrome MV3 zero-reflow Nastaleeq web typography extension.
+6. **Secure Walkie MVP** — Flutter offline LAN peer-to-peer chat & file sharing (UDP 45456 + TCP 45455).
+7. **Akhuwat Academic Management System** — Zero-backend institutional portal exhibited at Lahore Science Mela 2025.
+
+## Getting Started
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+## Verification Scripts
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+## Deploy on Vercel
+
+1. Import this repository in [Vercel](https://vercel.com).
+2. Set `NEXT_PUBLIC_SITE_URL` to your production domain for canonical metadata and sitemaps.
+3. Optionally configure `RESEND_API_KEY` to enable live outbound email relay on `POST /api/v1/contact`.
+
+## License
+
+MIT — see [LICENSE](./LICENSE).

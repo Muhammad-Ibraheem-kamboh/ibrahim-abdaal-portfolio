@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" fill="none">
+  <!-- Squircle Mark -->
+  <rect width="40" height="40" x="2" y="2" rx="11" fill="#A81417"/>
+  <rect x="2.75" y="2.75" width="38.5" height="38.5" rx="10.25" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1.5"/>
+  <path d="M11 15.5C11 14.6716 11.6716 14 12.5 14H31.5C32.3284 14 33 14.6716 33 15.5C33 16.3284 32.3284 17 31.5 17H24V29.5C24 30.3284 23.3284 31 22.5 31H21.5C20.6716 31 20 30.3284 20 29.5V17H12.5C11.6716 17 11 16.3284 11 15.5Z" fill="#FFFFFF"/>
+  <path d="M28 20.5L32.5 25M32.5 20.5L28 25" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Wordmark -->
+  <text x="52" y="30" font-family="'Inter Tight', sans-serif" font-weight="800" font-size="22" fill="#1B1F24" letter-spacing="-0.5">Tech</text>
+  <text x="105" y="30" font-family="'Inter Tight', sans-serif" font-weight="500" font-size="22" fill="#57606A" letter-spacing="-0.5">for</text>
+  <text x="135" y="30" font-family="'Inter Tight', sans-serif" font-weight="900" font-size="22" fill="#A81417" letter-spacing="-0.5">All</text>
+</svg>
