@@ -71,7 +71,7 @@ export const PROJECTS: ProjectItem[] = [
     comingSoonNote:
       "TechForAll internal source repository is maintained privately by the team — live prototype is open above.",
     previewImage: "/images/projects/techforall-live.png",
-    secondaryImage: "/images/techforall/logo.svg",
+    secondaryImage: "/images/techforall/logo-light.png",
     techStack: [
       "Program Operations",
       "Student Logistics",
@@ -313,16 +313,17 @@ export const PROJECTS: ProjectItem[] = [
     portfolioCategories: ["web-portals"],
     tier: "supporting",
     year: "2025",
-    status: "Live Demo · Exhibited at LSM 2025",
+    status: "Exhibited at LSM 2025 · Evolved to Live CMS",
     role: "Creator & Technical Exhibitor",
     featured: false,
-    repoUrl: "https://github.com/Muhammad-Ibraheem-kamboh/academic-management-system",
-    liveUrl: "https://muhammad-ibraheem-kamboh.github.io/academic-management-system/",
+    liveUrl: "https://cms-akhuwat-college-kasur.vercel.app",
+    comingSoonNote:
+      "Original 2025 single-file HTML exhibition repository was archived when evolved into the live Akhuwat College Kasur CMS above.",
     previewImage: "/images/projects/ams-live.png",
     techStack: ["HTML5", "Tailwind CSS (CDN)", "Vanilla JavaScript", "Single-File Architecture"],
     techIcons: ["/icons/tech/html5.svg", "/icons/tech/javascript.svg"],
     summary:
-      "Built for Akhuwat College Kasur and demonstrated publicly at Lahore Science Mela 2025. Engineered intentionally as a zero-build, single-file HTML/Tailwind/vanilla JavaScript portal so any teacher or lab computer could open and demonstrate it reliably offline or on GitHub Pages.",
+      "Built for Akhuwat College Kasur and demonstrated publicly at Lahore Science Mela 2025. Engineered intentionally as a zero-build, single-file HTML/Tailwind/vanilla JavaScript portal so any teacher or lab computer could open and demonstrate it reliably offline—and later evolved into the full-stack Akhuwat College Kasur CMS.",
     problem:
       "College coordinators and students needed an approachable academic overview prototype that worked instantly in school computer labs without heavy Node toolchains or cloud infrastructure.",
     architectureSummary:
@@ -330,11 +331,11 @@ export const PROJECTS: ProjectItem[] = [
     aiWorkflowNote:
       "Rapidly prototyped and iterated before the Lahore Science Mela 2025 exhibition, prioritizing immediate browser portability and live walkthrough clarity.",
     securityAndHonestyNotes: [
-      "Honest Stack Disclosure: Built as a single-file HTML + Tailwind CDN + vanilla JS application, linking strictly to the verified repository and live GitHub Pages deployment.",
-      "Screenshot captured directly from the live GitHub Pages deployment.",
+      "Honest Stack Disclosure: Built as a single-file HTML + Tailwind CDN + vanilla JS application; its earlier standalone GitHub Pages repo was archived after evolving into the live Akhuwat College Kasur CMS.",
+      "Screenshot captured directly from the original exhibition prototype.",
     ],
     systemAnatomy: [
-      { node: "Single `index.html` Entry", detail: "Zero build step; opens directly on school lab machines or GitHub Pages", layer: "input" },
+      { node: "Single `index.html` Entry", detail: "Zero build step; opens directly on school lab machines", layer: "input" },
       { node: "Vanilla JS State Controller", detail: "Handles view switching, academic records & interactive tables", layer: "process" },
       { node: "Zero-Backend Prototype Scope", detail: "Client-side demonstration dataset safe for public exhibition", layer: "security" },
       { node: "Lahore Science Mela 2025 Demo", detail: "Interactive showcase visited by students and educators", layer: "output" },
@@ -342,7 +343,7 @@ export const PROJECTS: ProjectItem[] = [
     verifiedHighlights: [
       "Exhibited live to educators and visitors at Lahore Science Mela 2025.",
       "Zero-build single-file HTML/Tailwind/Vanilla JS architecture for offline lab reliability.",
-      "Deployed publicly on GitHub Pages alongside verified open-source code.",
+      "Superseded by the live full-stack Akhuwat College Kasur CMS deployment on Vercel.",
     ],
   },
   {
@@ -454,11 +455,12 @@ export const PROJECTS: ProjectItem[] = [
     portfolioCategories: ["web-portals", "ai-campus"],
     tier: "supporting",
     year: "2026",
-    status: "Live Production · Vercel & GitHub",
+    status: "Live Production · Vercel",
     role: "Creator & Systems Architect",
     featured: true,
-    repoUrl: "https://github.com/Muhammad-Ibraheem-kamboh/akhuwat-college-kasur-cms",
     liveUrl: "https://cms-akhuwat-college-kasur.vercel.app",
+    comingSoonNote:
+      "Akhuwat College Kasur CMS source repository is maintained privately — live production deployment is open above.",
     techStack: [
       "TypeScript",
       "React 19",
@@ -476,7 +478,7 @@ export const PROJECTS: ProjectItem[] = [
     aiWorkflowNote:
       "Iterated from the single-file LSM 2025 HTML prototype into a typed full-stack application verified by `tsc --noEmit` and deployed publicly on Vercel.",
     securityAndHonestyNotes: [
-      "Verified public repository at `github.com/Muhammad-Ibraheem-kamboh/akhuwat-college-kasur-cms` paired with live deployment `cms-akhuwat-college-kasur.vercel.app`.",
+      "Verified live deployment at `cms-akhuwat-college-kasur.vercel.app`; source repository is maintained privately for institutional security.",
       "Distinct from the earlier `academic-management-system` single-file HTML prototype exhibited at Lahore Science Mela 2025.",
     ],
     systemAnatomy: [
@@ -486,7 +488,7 @@ export const PROJECTS: ProjectItem[] = [
       { node: "Live Campus Dashboard", detail: "Recharts analytics, XLSX reporting & live Vercel deployment", layer: "output" },
     ],
     verifiedHighlights: [
-      "Live web deployment active at `cms-akhuwat-college-kasur.vercel.app` with public TypeScript source.",
+      "Live web deployment active at `cms-akhuwat-college-kasur.vercel.app`.",
       "Includes Student Information System, exam analytics (Recharts), XLSX exports, and Tailwind CSS v4 UI.",
       "Follows through cleanly from the 2025 Lahore Science Mela HTML prototype to full-stack PostgreSQL architecture.",
     ],
