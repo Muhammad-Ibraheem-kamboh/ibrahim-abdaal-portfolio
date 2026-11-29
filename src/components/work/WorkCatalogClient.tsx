@@ -254,8 +254,8 @@ export function WorkCatalogClient({ initialProjects }: WorkCatalogClientProps) {
             No projects match that exact combination
           </p>
           <p className="mx-auto mt-2 max-w-md text-sm" style={{ color: "var(--ink-muted)" }}>
-            Try clearing your search query or resetting category and tier filters to inspect all 7
-            shipped projects.
+            Try clearing your search query or resetting category and tier filters to inspect all
+            verified projects.
           </p>
           <button
             type="button"

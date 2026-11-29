@@ -11,9 +11,25 @@ import { ContactService, MAX_CONTACT_BODY_BYTES } from "../src/lib/api/contact-s
 test("Portfolio factual honesty invariants: zero fabricated links, grades, or misleading claims", () => {
   const serialized = JSON.stringify({ PROFILE, PROJECTS });
 
-  // Forbidden stale 404 GitHub links
-  assert.equal(serialized.includes("akhuwat-college-kasur-cms"), false);
+  // Forbidden unverified/nonexistent entries & stale links
+  assert.equal(serialized.includes("abdaal-os"), false);
+  assert.equal(serialized.includes("daily-expense-tracker"), false);
   assert.equal(serialized.includes("anasmujahid65-crypto/TechForAll"), false);
+
+  // Every listed project must point to its own verified repository or live deployment URL
+  for (const project of PROJECTS) {
+    const hasSpecificRepo = Boolean(
+      project.repoUrl &&
+        project.repoUrl.startsWith("https://github.com/Muhammad-Ibraheem-kamboh/") &&
+        project.repoUrl.length > "https://github.com/Muhammad-Ibraheem-kamboh/".length
+    );
+    const hasLiveUrl = Boolean(project.liveUrl && /^https:\/\//.test(project.liveUrl));
+    assert.equal(
+      hasSpecificRepo || hasLiveUrl,
+      true,
+      `Project ${project.slug} must have a repository-specific GitHub URL or live HTTPS deployment`
+    );
+  }
 
   // Only verified LinkedIn handle & zero invented Twitter/X handles
   assert.equal(/twitter\.com|x\.com\/[^/]/i.test(serialized), false);

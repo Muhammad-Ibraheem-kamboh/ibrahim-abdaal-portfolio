@@ -1,4 +1,5 @@
 import React from "react";
+import { PROJECTS } from "@/data/projects";
 import { ButtonInButton } from "@/components/ui/ButtonInButton";
 import { DoubleBezel } from "@/components/ui/DoubleBezel";
 
@@ -13,7 +14,7 @@ export default function NotFound() {
           Page outside the domain
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm" style={{ color: "var(--ink-muted)" }}>
-          This route does not exist. Head back to the split-identity home page or explore all 7
+          This route does not exist. Head back to the home page or explore all {PROJECTS.length}{" "}
           verified case studies.
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">

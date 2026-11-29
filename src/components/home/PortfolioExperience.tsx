@@ -1641,6 +1641,14 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                     Nastaleeq typography extension isolating Arabic/Urdu Unicode ranges without breaking code or icons.
                   </li>
                   <li>
+                    <strong className="text-ink">PureVoice Studio Pro:</strong> AI vocal isolation, YouTube stem
+                    extraction &amp; smart silence trimmer in Python/Flask with CPU throttling and FFmpeg remuxing.
+                  </li>
+                  <li>
+                    <strong className="text-ink">Akhuwat College Kasur CMS:</strong> Full-stack React 19, TypeScript,
+                    Express &amp; Drizzle/PostgreSQL campus ERP live on Vercel.
+                  </li>
+                  <li>
                     <strong className="text-ink">Akhuwat Academic Management System:</strong> Single-file HTML/Tailwind/JS
                     portal exhibited publicly at Lahore Science Mela 2025.
                   </li>

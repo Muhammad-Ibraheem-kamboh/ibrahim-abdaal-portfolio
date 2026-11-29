@@ -21,12 +21,14 @@ Official engineering & builder portfolio of **Muhammad Ibraheem (Ibrahim Abdaal)
 ## Featured Builds
 
 1. **TechForAll** — Tuition-free digital skills, mentorship, and shared community compute across Sindh.
-2. **MindPulse AI (Blinkr)** — Privacy-first on-device 6DoF head pose & eye-strain telemetry studio.
-3. **Khabar** — Android (Kotlin / Jetpack Compose) campus announcement triage with ML Kit OCR & AES-GCM keystore security.
-4. **Apex Windows Optimizer Pro** — Loopback Node.js + PowerShell WMI/CIM Windows diagnostics & RAM tuner.
-5. **Clean Urdu & English Typography** — Chrome MV3 zero-reflow Nastaleeq web typography extension.
-6. **Secure Walkie MVP** — Flutter offline LAN peer-to-peer chat & file sharing (UDP 45456 + TCP 45455).
-7. **Akhuwat Academic Management System** — Zero-backend institutional portal exhibited at Lahore Science Mela 2025.
+2. **PureVoice Studio Pro** — Python/Flask & Colab AI vocal stem isolation, YouTube extractor & FFmpeg silence trimmer.
+3. **MindPulse AI (Blinkr)** — Privacy-first on-device 6DoF head pose & eye-strain telemetry studio.
+4. **Khabar** — Android (Kotlin / Jetpack Compose) campus announcement triage with ML Kit OCR & AES-GCM keystore security.
+5. **Apex Windows Optimizer Pro** — Loopback Node.js + PowerShell WMI/CIM Windows diagnostics & RAM tuner.
+6. **Clean Urdu & English Typography** — Chrome MV3 zero-reflow Nastaleeq web typography extension.
+7. **Akhuwat College Kasur CMS** — Full-stack TypeScript, React 19, Express & Drizzle/PostgreSQL campus ERP.
+8. **Secure Walkie MVP** — Flutter offline LAN peer-to-peer chat & file sharing (UDP 45456 + TCP 45455).
+9. **Akhuwat Academic Management System** — Zero-backend institutional portal exhibited at Lahore Science Mela 2025.
 
 ## Getting Started
 

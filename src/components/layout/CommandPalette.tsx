@@ -70,7 +70,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       {
         id: "nav-work",
         label: "Work — Project Index",
-        subtitle: "Filter all 7 shipped systems & impact projects",
+        subtitle: `Filter all ${PROJECTS.length} verified GitHub & live builds`,
         group: "Pages",
         icon: <FolderOpen size={17} weight="light" />,
         run: () => go("/work"),
