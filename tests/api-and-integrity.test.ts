@@ -78,6 +78,17 @@ test("Local public assets referenced by projects and icons actually exist on dis
       assert.equal(fs.existsSync(p), true, `Missing techIcon: ${p}`);
     }
   }
+
+  // TechForAll must use the official emerald PNG brand mark, not the legacy logo.svg
+  const tfa = getProjectBySlug("techforall");
+  assert.equal(tfa?.secondaryImage, "/images/techforall/logo-light.png");
+
+  // ProjectCard fallback copy must gate Secure Walkie copy behind interactivePreview === "secure-walkie"
+  const cardSource = fs.readFileSync(
+    path.join(root, "src/components/work/ProjectCard.tsx"),
+    "utf8"
+  );
+  assert.match(cardSource, /project\.interactivePreview === "secure-walkie"/);
 });
 
 test("Projects query service filters, searches, paginates, and rejects invalid params", () => {

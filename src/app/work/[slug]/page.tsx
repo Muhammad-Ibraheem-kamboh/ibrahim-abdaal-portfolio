@@ -157,6 +157,35 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           </Reveal>
         )}
 
+        {project.secondaryImage && (
+          <Reveal>
+            <DoubleBezel innerClassName="overflow-hidden">
+              <div
+                className="flex items-center justify-center px-8 py-10"
+                style={{
+                  backgroundColor:
+                    project.slug === "techforall" ? "#ffffff" : "var(--bg-recessed)",
+                }}
+              >
+                <Image
+                  src={project.secondaryImage}
+                  alt={`${project.shortTitle} official brand mark`}
+                  width={480}
+                  height={160}
+                  className="max-h-28 w-auto object-contain"
+                />
+              </div>
+              <div
+                className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3 font-mono text-xs"
+                style={{ borderColor: "var(--border)", color: "var(--ink-subtle)" }}
+              >
+                <span>Brand identity mark · {project.shortTitle}</span>
+                <span>Official asset</span>
+              </div>
+            </DoubleBezel>
+          </Reveal>
+        )}
+
         {project.interactivePreview === "khabar" && (
           <Reveal>
             <KhabarPreview />

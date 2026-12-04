@@ -39,7 +39,9 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
                 >
                   {project.interactivePreview === "khabar"
                     ? "Interactive Compose Preview Inside"
-                    : "Interactive LAN MVP Preview Inside"}
+                    : project.interactivePreview === "secure-walkie"
+                      ? "Interactive LAN MVP Preview Inside"
+                      : `${project.categoryLabel} · Case Study`}
                 </span>
               </div>
 
@@ -50,7 +52,9 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
                 >
                   {project.interactivePreview === "khabar"
                     ? "Color.kt · Keystore AES-GCM · ToneSynth PCM"
-                    : "UDP 45456 Discovery · TCP 45455 Plain-JSON MVP"}
+                    : project.interactivePreview === "secure-walkie"
+                      ? "UDP 45456 Discovery · TCP 45455 Plain-JSON MVP"
+                      : project.techStack.slice(0, 3).join(" · ")}
                 </p>
                 <p
                   className="mt-1 font-display text-2xl font-bold tracking-tight"

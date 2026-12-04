@@ -170,12 +170,6 @@ function getSecondaryLink(
   if (project.liveUrl && project.repoUrl) {
     return { label: "View Repo", url: project.repoUrl };
   }
-  if (project.slug === "academic-management-system" && project.repoUrl) {
-    return { label: "View Repo", url: project.repoUrl };
-  }
-  if (project.slug === "akhuwat-ams") {
-    return { label: "LinkedIn Context", url: PROFILE.linkedinUrl };
-  }
   if (project.repoUrl && project.repoUrl !== PROFILE.githubUrl) {
     return { label: "All Repos", url: PROFILE.githubUrl };
   }
