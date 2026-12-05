@@ -92,7 +92,8 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  scroll-padding-top: 90px;
+  overflow-x: clip;
 }
 
 body {
@@ -100,23 +101,36 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15px;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 220ms ease, color 220ms ease;
 }
 
-/* Scroll Progress Bar */
+/* Scroll Progress Bar (pinned to top viewport edge cleanly above floating pill header) */
 .scroll-progress {
-  position: absolute;
+  position: fixed;
+  top: 0;
   left: 0;
-  bottom: -1px;
+  z-index: 50;
   height: 2px;
   width: 0%;
   background: linear-gradient(90deg, #6384ff 0%, #c8f169 100%);
   box-shadow: 0 0 10px rgba(200, 241, 105, 0.45);
   transition: width 80ms linear;
   pointer-events: none;
+}
+
+/* Floating Frosted Capsule Navbar (sticky/fixed across all scroll positions) */
+.floating-nav-pill {
+  background-color: rgba(20, 21, 17, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 42px -14px rgba(0, 0, 0, 0.78),
+    0 0 24px -12px rgba(200, 241, 105, 0.14);
 }
 
 /* Bi-Directional 3D Perspective Scroll Reveal (re-triggers cleanly scrolling up OR down) */
@@ -986,10 +1000,13 @@ body {
   background-attachment: scroll;
 }
 
-[data-theme="light"] header#top {
-  background-color: rgba(245, 244, 238, 0.8);
-  border-bottom-color: rgba(20, 22, 14, 0.09);
-  box-shadow: 0 4px 24px -12px rgba(20, 22, 14, 0.08);
+[data-theme="light"] .floating-nav-pill {
+  background-color: rgba(255, 255, 255, 0.82);
+  border-color: rgba(20, 22, 14, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 16px 36px -14px rgba(20, 22, 14, 0.14),
+    0 0 18px -10px rgba(63, 98, 18, 0.12);
 }
 
 [data-theme="light"] #hero::before {
