@@ -67,6 +67,9 @@ export const metadata: Metadata = {
   authors: [{ name: "Muhammad Ibraheem (Ibrahim Abdaal)", url: PROFILE.githubUrl }],
   creator: "Muhammad Ibraheem (Ibrahim Abdaal)",
   publisher: "Muhammad Ibraheem (Ibrahim Abdaal)",
+  verification: {
+    google: "82fHyiQt2c9_sBG2VZrLP_y8L8MzyoX8c0WfVArhzE8",
+  },
   alternates: {
     canonical: "/",
   },
