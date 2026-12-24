@@ -60,6 +60,9 @@ export const metadata: Metadata = {
     "Akhuwat College Kasur CMS",
     "Akhuwat College Kasur",
     "AI Software Builder Pakistan",
+    "Website Development Pakistan",
+    "AI Automation Services Pakistan",
+    "Online Tuition Pakistan",
   ],
   authors: [{ name: "Muhammad Ibraheem (Ibrahim Abdaal)", url: PROFILE.githubUrl }],
   creator: "Muhammad Ibraheem (Ibrahim Abdaal)",
@@ -84,7 +87,7 @@ export const metadata: Metadata = {
       "BS Mathematics student at IBA Karachi turning real campus and community bottlenecks into working AI, Android, and systems software. Founder of TechForAll.",
     url: "/",
     siteName: "Ibrahim Abdaal Portfolio",
-    locale: "en_US",
+    locale: "en_PK",
     type: "profile",
     images: [
       {
