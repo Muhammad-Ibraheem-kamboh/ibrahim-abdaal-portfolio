@@ -6,7 +6,14 @@ import path from "node:path";
 import { PROFILE } from "../src/data/profile.ts";
 import { PROJECTS, getAdjacentProjects, getProjectBySlug } from "../src/data/projects.ts";
 import { queryProjects } from "../src/lib/api/projects-service.ts";
-import { ContactService, MAX_CONTACT_BODY_BYTES } from "../src/lib/api/contact-service.ts";
+import {
+  ContactService,
+  MAX_CONTACT_BODY_BYTES,
+  buildResendEmailPayload,
+  escapeHtml,
+  formatPakistanDateTime,
+  sendViaResend,
+} from "../src/lib/api/contact-service.ts";
 
 test("Portfolio factual honesty invariants: zero fabricated links, grades, or misleading claims", () => {
   const serialized = JSON.stringify({ PROFILE, PROJECTS });
@@ -139,9 +146,10 @@ test("Projects query service filters, searches, paginates, and rejects invalid p
   }
 });
 
-test("ContactService validates payloads, enforces RFC 9457 errors, honeypot, idempotency, and rate limits", async () => {
+test("ContactService rejects unconfigured relay cleanly (503) and enforces validation, idempotency, and rate limits", async () => {
   let fakeTime = 1_700_000_000_000;
-  const service = new ContactService({
+  let sendCalls = 0;
+  const unconfiguredService = new ContactService({
     rateLimit: { windowMs: 60_000, maxRequests: 2 },
     now: () => fakeTime,
   });
@@ -153,6 +161,31 @@ test("ContactService validates payloads, enforces RFC 9457 errors, honeypot, ide
     topic: "collaboration",
     message: "Would love to collaborate on an open-source campus accessibility tool.",
     website: "",
+  });
+
+  // 0. Unconfigured Resend relay must NEVER fake success (must return 503)
+  const prevResend = process.env.RESEND_API_KEY;
+  delete process.env.RESEND_API_KEY;
+  try {
+    const noRelay = await unconfiguredService.handleSubmission({
+      rawBody: validBody,
+      contentType: "application/json",
+      clientIp: "10.0.0.1",
+      idempotencyKey: "req-no-relay-001",
+    });
+    assert.equal(noRelay.status, 503);
+    assert.match(noRelay.headers["Content-Type"], /application\/problem\+json/);
+  } finally {
+    if (prevResend !== undefined) process.env.RESEND_API_KEY = prevResend;
+  }
+
+  const service = new ContactService({
+    rateLimit: { windowMs: 60_000, maxRequests: 2 },
+    now: () => fakeTime,
+    emailSender: async (_payload, receiptId) => {
+      sendCalls += 1;
+      return { providerMessageId: `re_test_${receiptId}` };
+    },
   });
 
   // 1. Wrong Content-Type -> 415 RFC 9457
@@ -199,7 +232,7 @@ test("ContactService validates payloads, enforces RFC 9457 errors, honeypot, ide
   assert.equal(invalidField.status, 422);
   assert.ok("errors" in invalidField.body && (invalidField.body.errors?.length ?? 0) >= 3);
 
-  // 5. Honeypot triggered -> 422 & zero stored count
+  // 5. Honeypot triggered -> 422 & zero sends
   const honeypot = await service.handleSubmission({
     rawBody: JSON.stringify({
       name: "Bot Sender",
@@ -212,7 +245,7 @@ test("ContactService validates payloads, enforces RFC 9457 errors, honeypot, ide
     idempotencyKey: null,
   });
   assert.equal(honeypot.status, 422);
-  assert.equal(service.getLocalRecordCount(), 0);
+  assert.equal(sendCalls, 0);
 
   // 6. Invalid Idempotency-Key -> 400
   const badKey = await service.handleSubmission({
@@ -223,82 +256,80 @@ test("ContactService validates payloads, enforces RFC 9457 errors, honeypot, ide
   });
   assert.equal(badKey.status, 400);
 
-  // 7. First valid submission with Idempotency-Key -> 201 recorded-local
-  const prevResend = process.env.RESEND_API_KEY;
-  delete process.env.RESEND_API_KEY;
-  try {
-    const first = await service.handleSubmission({
-      rawBody: validBody,
-      contentType: "application/json",
-      clientIp: "10.0.0.1",
-      idempotencyKey: "req-idem-key-001",
-    });
-    assert.equal(first.status, 201);
-    assert.equal(first.headers["X-RateLimit-Remaining"], "1");
-    assert.equal("deliveryMode" in first.body && first.body.deliveryMode, "recorded-local");
-    assert.equal(service.getLocalRecordCount(), 1);
+  // 7. First valid submission with Idempotency-Key -> 202 accepted_by_provider
+  const first = await service.handleSubmission({
+    rawBody: validBody,
+    contentType: "application/json",
+    clientIp: "10.0.0.1",
+    idempotencyKey: "req-idem-key-001",
+  });
+  assert.equal(first.status, 202);
+  assert.equal(first.headers["X-RateLimit-Remaining"], "1");
+  assert.equal("deliveryStatus" in first.body && first.body.deliveryStatus, "accepted_by_provider");
+  assert.equal("provider" in first.body && first.body.provider, "resend");
+  assert.ok("receivedAtPkt" in first.body && first.body.receivedAtPkt.includes("PKT"));
+  assert.equal(sendCalls, 1);
 
-    // 8. Replay exact same Idempotency-Key + body -> returns same ID without duplicate store or consuming quota
-    const replay = await service.handleSubmission({
-      rawBody: validBody,
-      contentType: "application/json",
-      clientIp: "10.0.0.1",
-      idempotencyKey: "req-idem-key-001",
-    });
-    assert.equal(replay.status, 201);
-    assert.equal(replay.headers["X-Idempotent-Replayed"], "true");
-    assert.equal(service.getLocalRecordCount(), 1);
-    assert.deepEqual(replay.body, first.body);
+  // 8. Replay exact same Idempotency-Key + body -> returns cached 202 without duplicate email
+  const replay = await service.handleSubmission({
+    rawBody: validBody,
+    contentType: "application/json",
+    clientIp: "10.0.0.1",
+    idempotencyKey: "req-idem-key-001",
+  });
+  assert.equal(replay.status, 202);
+  assert.equal(replay.headers["X-Idempotent-Replayed"], "true");
+  assert.equal(sendCalls, 1);
+  assert.deepEqual(replay.body, first.body);
 
-    // 9. Reuse Idempotency-Key with DIFFERENT payload -> 409 Conflict
-    const conflict = await service.handleSubmission({
-      rawBody: JSON.stringify({
-        name: "Tariq Ali",
-        email: "tariq@example.edu.pk",
-        topic: "internship",
-        message: "Different payload attempting to reuse same key!",
-      }),
-      contentType: "application/json",
-      clientIp: "10.0.0.1",
-      idempotencyKey: "req-idem-key-001",
-    });
-    assert.equal(conflict.status, 409);
+  // 9. Reuse Idempotency-Key with DIFFERENT payload -> 409 Conflict
+  const conflict = await service.handleSubmission({
+    rawBody: JSON.stringify({
+      name: "Tariq Ali",
+      email: "tariq@example.edu.pk",
+      topic: "internship",
+      message: "Different payload attempting to reuse same key!",
+    }),
+    contentType: "application/json",
+    clientIp: "10.0.0.1",
+    idempotencyKey: "req-idem-key-001",
+  });
+  assert.equal(conflict.status, 409);
 
-    // 10. Second distinct submission fills quota (maxRequests = 2)
-    const second = await service.handleSubmission({
-      rawBody: validBody,
-      contentType: "application/json",
-      clientIp: "10.0.0.1",
-      idempotencyKey: "req-idem-key-002",
-    });
-    assert.equal(second.status, 201);
-    assert.equal(second.headers["X-RateLimit-Remaining"], "0");
+  // 10. Second distinct submission fills quota (maxRequests = 2)
+  const second = await service.handleSubmission({
+    rawBody: validBody,
+    contentType: "application/json",
+    clientIp: "10.0.0.1",
+    idempotencyKey: "req-idem-key-002",
+  });
+  assert.equal(second.status, 202);
+  assert.equal(second.headers["X-RateLimit-Remaining"], "0");
+  assert.equal(sendCalls, 2);
 
-    // 11. Third distinct submission triggers 429 Too Many Requests with Retry-After
-    const limited = await service.handleSubmission({
-      rawBody: validBody,
-      contentType: "application/json",
-      clientIp: "10.0.0.1",
-      idempotencyKey: "req-idem-key-003",
-    });
-    assert.equal(limited.status, 429);
-    assert.ok(Number(limited.headers["Retry-After"]) >= 1);
+  // 11. Third distinct submission triggers 429 Too Many Requests with Retry-After
+  const limited = await service.handleSubmission({
+    rawBody: validBody,
+    contentType: "application/json",
+    clientIp: "10.0.0.1",
+    idempotencyKey: "req-idem-key-003",
+  });
+  assert.equal(limited.status, 429);
+  assert.ok(Number(limited.headers["Retry-After"]) >= 1);
 
-    // 12. Advance clock past 60s window -> succeeds again
-    fakeTime += 61_000;
-    const afterReset = await service.handleSubmission({
-      rawBody: validBody,
-      contentType: "application/json",
-      clientIp: "10.0.0.1",
-      idempotencyKey: "req-idem-key-003",
-    });
-    assert.equal(afterReset.status, 201);
-  } finally {
-    if (prevResend !== undefined) process.env.RESEND_API_KEY = prevResend;
-  }
+  // 12. Advance clock past 60s window -> succeeds again
+  fakeTime += 61_000;
+  const afterReset = await service.handleSubmission({
+    rawBody: validBody,
+    contentType: "application/json",
+    clientIp: "10.0.0.1",
+    idempotencyKey: "req-idem-key-003",
+  });
+  assert.equal(afterReset.status, 202);
+  assert.equal(sendCalls, 3);
 });
 
-test("ContactService handles configured mail relay success and upstream 502 error gracefully", async () => {
+test("ContactService propagates upstream 502 error without consuming rate-limit quota", async () => {
   const validBody = JSON.stringify({
     name: "Amina Khan",
     email: "amina@example.org",
@@ -306,79 +337,172 @@ test("ContactService handles configured mail relay success and upstream 502 erro
     message: "Interested in supporting student workshops in Sindh through TechForAll.",
   });
 
-  const okRelay = new ContactService({
-    emailSender: async () => {},
-  });
-  const okRes = await okRelay.handleSubmission({
-    rawBody: validBody,
-    contentType: "application/json",
-    clientIp: "10.0.0.2",
-    idempotencyKey: null,
-  });
-  assert.equal(okRes.status, 201);
-  assert.equal("deliveryMode" in okRes.body && okRes.body.deliveryMode, "resend");
-
-  const failingRelay = new ContactService({
+  let attempts = 0;
+  const flakyRelay = new ContactService({
+    rateLimit: { windowMs: 60_000, maxRequests: 1 },
     emailSender: async () => {
-      throw new Error("Simulated upstream failure");
+      attempts += 1;
+      if (attempts === 1) throw new Error("Simulated upstream failure");
+      return { providerMessageId: "re_recovered_123" };
     },
   });
-  const errRes = await failingRelay.handleSubmission({
+
+  const errRes = await flakyRelay.handleSubmission({
     rawBody: validBody,
     contentType: "application/json",
     clientIp: "10.0.0.2",
-    idempotencyKey: null,
+    idempotencyKey: "retry-safe-key-01",
   });
   assert.equal(errRes.status, 502);
   assert.match(errRes.headers["Content-Type"], /application\/problem\+json/);
+
+  // Same IP retries immediately and succeeds because failed upstream call rolled back quota
+  const retryRes = await flakyRelay.handleSubmission({
+    rawBody: validBody,
+    contentType: "application/json",
+    clientIp: "10.0.0.2",
+    idempotencyKey: "retry-safe-key-01",
+  });
+  assert.equal(retryRes.status, 202);
+  assert.equal("providerMessageId" in retryRes.body && retryRes.body.providerMessageId, "re_recovered_123");
 });
 
-test("ContactService rejects header CRLF control characters and isolates idempotency across client IPs", async () => {
-  const prevResend = process.env.RESEND_API_KEY;
-  delete process.env.RESEND_API_KEY;
+test("ContactService formats escaped HTML + plain-text Resend payloads, PKT time, and isolates scoped keys", async () => {
+  let sendCalls = 0;
+  const service = new ContactService({
+    rateLimit: { windowMs: 60_000, maxRequests: 5 },
+    emailSender: async () => {
+      sendCalls += 1;
+      return { providerMessageId: `re_msg_${sendCalls}` };
+    },
+  });
+
+  const crlfAttempt = await service.handleSubmission({
+    rawBody: JSON.stringify({
+      name: "Evil\r\nBcc: victim@example.com",
+      email: "attacker@example.com",
+      message: "Trying header injection inside the sender name field cleanly.",
+    }),
+    contentType: "application/json",
+    clientIp: "10.0.0.9",
+    idempotencyKey: null,
+  });
+  assert.equal(crlfAttempt.status, 422);
+
+  const payloadA = JSON.stringify({
+    name: "Client Alpha",
+    email: "alpha@example.com",
+    message: "Valid message payload from client alpha testing scoped keys.",
+  });
+  const payloadB = JSON.stringify({
+    name: "Client Beta",
+    email: "beta@example.com",
+    message: "Different payload from client beta reusing exact same idempotency key.",
+  });
+
+  const firstA = await service.handleSubmission({
+    rawBody: payloadA,
+    contentType: "application/json",
+    clientIp: "10.0.0.10",
+    idempotencyKey: "shared-key-12345",
+  });
+  assert.equal(firstA.status, 202);
+
+  const firstB = await service.handleSubmission({
+    rawBody: payloadB,
+    contentType: "application/json",
+    clientIp: "10.0.0.11",
+    idempotencyKey: "shared-key-12345",
+  });
+  assert.equal(firstB.status, 202);
+  assert.equal(sendCalls, 2);
+
+  // Verify email builder HTML escaping, Reply-To, PKT timestamp & required notification fields
+  const formattedPkt = formatPakistanDateTime(Date.UTC(2026, 11, 24, 16, 15, 0));
+  assert.match(formattedPkt, /PKT, UTC\+5/);
+
+  const built = buildResendEmailPayload(
+    {
+      name: 'Bilal <script>alert("xss")</script>',
+      email: "bilal.test@example.com",
+      organization: "IBA & Co",
+      topic: "architecture",
+      message: "Line 1 <img src=x onerror=alert(1)>\nLine 2",
+      website: "",
+    },
+    "msg_abc123",
+    {
+      formattedPkt,
+      fromEmail: "Portfolio <contact@abdaal.me>",
+      toEmail: "alikamboh3543784@gmail.com",
+    }
+  );
+
+  assert.equal(built.from, "Portfolio <contact@abdaal.me>");
+  assert.deepEqual(built.to, ["alikamboh3543784@gmail.com"]);
+  assert.equal(built.reply_to, "bilal.test@example.com");
+  assert.match(built.subject, /^New Portfolio Inquiry \| Bilal .* \| Architecture & Security$/);
+  assert.match(built.text, /New message received through abdaal\.me/);
+  assert.equal(built.html.includes("<script>"), false);
+  assert.equal(built.html.includes(escapeHtml('<script>alert("xss")</script>')), true);
+  assert.match(built.html, /mailto:bilal\.test%40example\.com/);
+
+  // Verify sendViaResend handles real HTTP 200 acceptance vs rejected 403
+  const originalFetch = globalThis.fetch;
   try {
-    const service = new ContactService({ rateLimit: { windowMs: 60_000, maxRequests: 5 } });
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ id: "re_live_98765" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })) as typeof fetch;
 
-    const crlfAttempt = await service.handleSubmission({
-      rawBody: JSON.stringify({
-        name: "Evil\r\nBcc: victim@example.com",
-        email: "attacker@example.com",
-        message: "Trying header injection inside the sender name field cleanly.",
-      }),
-      contentType: "application/json",
-      clientIp: "10.0.0.9",
-      idempotencyKey: null,
-    });
-    assert.equal(crlfAttempt.status, 422);
+    const accepted = await sendViaResend(
+      {
+        apiKey: "re_dummy",
+        fromEmail: "Portfolio <contact@abdaal.me>",
+        toEmail: "alikamboh3543784@gmail.com",
+      },
+      {
+        name: "Test Visitor",
+        email: "visitor@example.com",
+        organization: "",
+        topic: "general",
+        message: "Testing Resend acceptance ID extraction properly.",
+        website: "",
+      },
+      "msg_test01",
+      formattedPkt
+    );
+    assert.equal(accepted.providerMessageId, "re_live_98765");
 
-    const payloadA = JSON.stringify({
-      name: "Client Alpha",
-      email: "alpha@example.com",
-      message: "Valid message payload from client alpha testing scoped keys.",
-    });
-    const payloadB = JSON.stringify({
-      name: "Client Beta",
-      email: "beta@example.com",
-      message: "Different payload from client beta reusing exact same idempotency key.",
-    });
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ message: "Domain not verified" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      })) as typeof fetch;
 
-    const firstA = await service.handleSubmission({
-      rawBody: payloadA,
-      contentType: "application/json",
-      clientIp: "10.0.0.10",
-      idempotencyKey: "shared-key-12345",
-    });
-    assert.equal(firstA.status, 201);
-
-    const firstB = await service.handleSubmission({
-      rawBody: payloadB,
-      contentType: "application/json",
-      clientIp: "10.0.0.11",
-      idempotencyKey: "shared-key-12345",
-    });
-    assert.equal(firstB.status, 201);
-    assert.equal(service.getLocalRecordCount(), 2);
+    await assert.rejects(
+      () =>
+        sendViaResend(
+          {
+            apiKey: "re_dummy",
+            fromEmail: "Portfolio <contact@abdaal.me>",
+            toEmail: "alikamboh3543784@gmail.com",
+          },
+          {
+            name: "Test Visitor",
+            email: "visitor@example.com",
+            organization: "",
+            topic: "general",
+            message: "Testing Resend 403 rejection path properly.",
+            website: "",
+          },
+          "msg_test02",
+          formattedPkt
+        ),
+      /HTTP 403/
+    );
   } finally {
-    if (prevResend !== undefined) process.env.RESEND_API_KEY = prevResend;
+    globalThis.fetch = originalFetch;
   }
 });

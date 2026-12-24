@@ -195,7 +195,10 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
   const [messageBody, setMessageBody] = useState("");
   const [websiteTrap, setWebsiteTrap] = useState("");
   const [sending, setSending] = useState(false);
-  const [formStatus, setFormStatus] = useState<{ msg: string; isAccent: boolean } | null>(null);
+  const [formStatus, setFormStatus] = useState<{
+    msg: string;
+    tone: "pending" | "success" | "error";
+  } | null>(null);
   const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
   const timelineContainerRef = useRef<HTMLDivElement | null>(null);
   const timelineFillRef = useRef<HTMLDivElement | null>(null);
@@ -467,28 +470,30 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending) return;
+
     const trimmedName = senderName.trim();
     const trimmedEmail = senderEmail.trim();
     const trimmedMessage = messageBody.trim();
 
     if (trimmedName.length < 2) {
-      setFormStatus({ msg: "Please enter at least 2 characters for your name.", isAccent: false });
+      setFormStatus({ msg: "Please enter at least 2 characters for your name.", tone: "error" });
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setFormStatus({ msg: "Please enter a valid email address.", isAccent: false });
+      setFormStatus({ msg: "Please enter a valid email address.", tone: "error" });
       return;
     }
     if (trimmedMessage.length < 15) {
       setFormStatus({
         msg: "Please write at least 15 characters so I have helpful context.",
-        isAccent: false,
+        tone: "error",
       });
       return;
     }
 
     setSending(true);
-    setFormStatus({ msg: "Validating & sending message...", isAccent: false });
+    setFormStatus({ msg: "Validating & dispatching via email relay...", tone: "pending" });
 
     try {
       const response = await fetch("/api/v1/contact", {
@@ -509,7 +514,8 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
 
       const body = (await response.json()) as {
         id?: string;
-        deliveryMode?: string;
+        deliveryStatus?: string;
+        providerMessageId?: string;
         notice?: string;
         detail?: string;
         errors?: Array<{ field: string; message: string }>;
@@ -517,7 +523,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
 
       if (!response.ok) {
         if (response.status === 422 && Array.isArray(body.errors) && body.errors.length > 0) {
-          setFormStatus({ msg: body.errors[0].message, isAccent: false });
+          setFormStatus({ msg: body.errors[0].message, tone: "error" });
           return;
         }
         if (response.status === 409 || response.status === 400) {
@@ -526,20 +532,25 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
         setFormStatus({
           msg:
             body.detail ??
-            `Direct send unavailable (HTTP ${response.status}). Copy your draft or email ${PROFILE.email}.`,
-          isAccent: false,
+            `Message could not be sent via email relay (HTTP ${response.status}). Copy your draft or email ${PROFILE.email} directly.`,
+          tone: "error",
         });
         return;
       }
 
-      const isResend = body.deliveryMode === "resend";
+      if (body.deliveryStatus !== "accepted_by_provider" || !body.providerMessageId) {
+        setFormStatus({
+          msg: `Email relay did not return a provider acceptance ID. Your message is preserved below — retry or email ${PROFILE.email}.`,
+          tone: "error",
+        });
+        return;
+      }
+
       setFormStatus({
-        msg: isResend
-          ? `Message delivered directly to ${PROFILE.email}! (Ref: ${body.id ?? "logged"})`
-          : `Message validated & logged cleanly (Ref: ${body.id ?? "msg"}). Email ${PROFILE.email} directly for fastest reply.`,
-        isAccent: true,
+        msg: `Accepted by email relay (Resend) for delivery to ${PROFILE.email}. Ref: ${body.id ?? "ok"} · Provider ID: ${body.providerMessageId}`,
+        tone: "success",
       });
-      showToast(isResend ? "Message sent!" : "Message logged cleanly!");
+      showToast("Accepted by email relay!");
       setSenderName("");
       setSenderEmail("");
       setMessageBody("");
@@ -551,8 +562,8 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
         "Copied draft — network unreachable"
       );
       setFormStatus({
-        msg: "Network issue — your draft was copied to clipboard so nothing was lost.",
-        isAccent: false,
+        msg: "Network issue — message was NOT sent. Your draft was copied to clipboard.",
+        tone: "error",
       });
     } finally {
       setSending(false);
@@ -1340,11 +1351,13 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                   {formStatus && (
                     <div
                       id="formStatusMsg"
-                      role="status"
+                      role={formStatus.tone === "error" ? "alert" : "status"}
                       className={`text-xs rounded border bg-bg px-3 py-2 ${
-                        formStatus.isAccent
+                        formStatus.tone === "success"
                           ? "text-accent border-accent/40"
-                          : "text-muted border-line"
+                          : formStatus.tone === "error"
+                            ? "text-[var(--status-danger)] border-[var(--status-danger)]/50"
+                            : "text-muted border-line"
                       }`}
                     >
                       {formStatus.msg}
@@ -1586,6 +1599,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-accent">
                   <span>{PROFILE.email}</span>
+                  <span>abdaal.me</span>
                   <span>github.com/Muhammad-Ibraheem-kamboh</span>
                   <span>linkedin.com/in/muhammad-ibraheem-cs</span>
                 </div>

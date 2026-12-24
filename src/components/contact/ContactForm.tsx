@@ -17,7 +17,10 @@ interface FieldError {
 interface ReceiptState {
   id: string;
   receivedAt: string;
-  deliveryMode: "resend" | "recorded-local";
+  receivedAtPkt?: string;
+  deliveryStatus: "accepted_by_provider";
+  provider: "resend";
+  providerMessageId: string;
   notice: string;
   directEmail: string;
 }
@@ -47,8 +50,8 @@ export function ContactForm() {
   const getFieldError = (fieldName: string): string | undefined =>
     fieldErrors.find((e) => e.field === fieldName)?.message;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitForm = async () => {
+    if (status === "submitting") return;
     setFieldErrors([]);
     setBannerError(null);
 
@@ -106,7 +109,7 @@ export function ContactForm() {
           return;
         }
         setBannerError(
-          body.detail ?? `Unable to submit right now (HTTP ${response.status}). You can email ${PROFILE.email} directly.`
+          body.detail ?? `Unable to send via email relay right now (HTTP ${response.status}). Please retry or email ${PROFILE.email} directly.`
         );
         setStatus("error");
         // Rotate key if conflict or bad request so user can retry cleanly
@@ -116,21 +119,37 @@ export function ContactForm() {
         return;
       }
 
+      if (body.deliveryStatus !== "accepted_by_provider" || !body.providerMessageId) {
+        setBannerError(
+          `Email provider did not return an acceptance confirmation. Please retry or email ${PROFILE.email} directly.`
+        );
+        setStatus("error");
+        return;
+      }
+
       setReceipt({
-        id: body.id ?? "msg_recorded",
+        id: body.id ?? "msg_accepted",
         receivedAt: body.receivedAt ?? new Date().toISOString(),
-        deliveryMode: body.deliveryMode ?? "recorded-local",
-        notice: body.notice ?? "Message received.",
+        receivedAtPkt: body.receivedAtPkt,
+        deliveryStatus: body.deliveryStatus,
+        provider: body.provider ?? "resend",
+        providerMessageId: body.providerMessageId,
+        notice: body.notice ?? `Accepted by Resend for delivery to ${PROFILE.email}.`,
         directEmail: body.directEmail ?? PROFILE.email,
       });
       setStatus("success");
       activeKeyRef.current = generateIdempotencyKey();
     } catch {
       setBannerError(
-        `Network issue or offline connection. Your typed message has been preserved — retry sending or copy ${PROFILE.email} directly.`
+        `Network issue or offline connection. Your typed message has been preserved — retry sending or email ${PROFILE.email} directly.`
       );
       setStatus("error");
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitForm();
   };
 
   const resetForAnother = () => {
@@ -167,10 +186,10 @@ export function ContactForm() {
                 color: "var(--accent)",
               }}
             >
-              Receipt · {receipt.deliveryMode}
+              Receipt · Accepted by {receipt.provider}
             </span>
             <h3 className="mt-2 font-display text-2xl font-bold tracking-tight" style={{ color: "var(--ink)" }}>
-              Inquiry Logged
+              Message Accepted by Email Relay
             </h3>
             <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
               {receipt.notice}
@@ -184,7 +203,8 @@ export function ContactForm() {
               }}
             >
               <p>Reference ID: {receipt.id}</p>
-              <p className="mt-1">Timestamp: {receipt.receivedAt}</p>
+              <p className="mt-1">Provider Ref: {receipt.providerMessageId}</p>
+              <p className="mt-1">Submitted: {receipt.receivedAtPkt ?? receipt.receivedAt}</p>
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -255,11 +275,26 @@ export function ContactForm() {
                 style={{ color: "var(--status-danger)" }}
                 aria-hidden="true"
               />
-              <div>
-                <p className="font-semibold">Submission did not go through</p>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">Message was not delivered</p>
                 <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
                   {bannerError}
                 </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void submitForm()}
+                    className="min-h-[38px] cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium"
+                    style={{
+                      borderColor: "var(--border-strong)",
+                      backgroundColor: "var(--surface)",
+                      color: "var(--ink)",
+                    }}
+                  >
+                    Retry sending
+                  </button>
+                  <CopyEmailPill compact />
+                </div>
               </div>
             </div>
           </div>

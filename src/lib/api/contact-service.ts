@@ -9,6 +9,7 @@ const MAX_TRACKED_IPS = 2000;
 const MAX_IDEMPOTENCY_ENTRIES = 500;
 const IDEMPOTENCY_TTL_MS = 30 * 60 * 1000;
 const NO_CONTROL_CHARS_REGEX = /^[^\r\n\0]*$/;
+const DEFAULT_FROM_EMAIL = "Portfolio <contact@abdaal.me>";
 
 export const ContactTopicEnum = z.enum([
   "collaboration",
@@ -17,6 +18,16 @@ export const ContactTopicEnum = z.enum([
   "architecture",
   "general",
 ]);
+
+export type ContactTopic = z.infer<typeof ContactTopicEnum>;
+
+export const TOPIC_LABELS: Record<ContactTopic, string> = {
+  collaboration: "Project / Collaboration",
+  internship: "Internship / Research",
+  techforall: "TechForAll Initiative",
+  architecture: "Architecture & Security",
+  general: "General Inquiry",
+};
 
 export const ContactPayloadSchema = z
   .object({
@@ -54,10 +65,13 @@ export type ValidContactPayload = z.infer<typeof ContactPayloadSchema>;
 export interface ContactReceipt {
   id: string;
   receivedAt: string;
-  deliveryMode: "resend" | "recorded-local";
+  receivedAtPkt: string;
+  deliveryStatus: "accepted_by_provider";
+  provider: "resend";
+  providerMessageId: string;
   notice: string;
   directEmail: string;
-  topic: z.infer<typeof ContactTopicEnum>;
+  topic: ContactTopic;
 }
 
 export interface ContactRateLimitConfig {
@@ -78,52 +92,224 @@ interface IdempotencyRecord {
   createdAt: number;
 }
 
-export type EmailSender = (payload: ValidContactPayload, receiptId: string) => Promise<void>;
+export interface EmailSendResult {
+  providerMessageId: string;
+}
+
+export type EmailSender = (
+  payload: ValidContactPayload,
+  receiptId: string,
+  meta: {
+    formattedPkt: string;
+    fromEmail: string;
+    toEmail: string;
+  }
+) => Promise<EmailSendResult>;
+
+export function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function formatPakistanDateTime(epochMs: number): string {
+  const formatted = new Intl.DateTimeFormat("en-PK", {
+    timeZone: "Asia/Karachi",
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).format(new Date(epochMs));
+  return `${formatted} (PKT, UTC+5)`;
+}
+
+export function resolveContactConfig(): {
+  resendApiKey: string | null;
+  toEmail: string;
+  fromEmail: string;
+} {
+  const resendApiKey = process.env.RESEND_API_KEY?.trim() || null;
+  const toEmail = process.env.CONTACT_TO_EMAIL?.trim() || PROFILE.email;
+  const fromEmail = process.env.CONTACT_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+  return { resendApiKey, toEmail, fromEmail };
+}
+
+export function buildResendEmailPayload(
+  payload: ValidContactPayload,
+  receiptId: string,
+  meta: {
+    formattedPkt: string;
+    fromEmail: string;
+    toEmail: string;
+  }
+) {
+  const topicLabel = TOPIC_LABELS[payload.topic];
+  const orgDisplay = payload.organization || "Not provided";
+  const subject = `New Portfolio Inquiry | ${payload.name} | ${topicLabel}`;
+
+  const text = [
+    "New message received through abdaal.me",
+    "",
+    `Name: ${payload.name}`,
+    `Email: ${payload.email}`,
+    `Organization: ${orgDisplay}`,
+    `Topic: ${topicLabel}`,
+    `Date and Time: ${meta.formattedPkt}`,
+    `Reference ID: ${receiptId}`,
+    "",
+    "Message:",
+    payload.message,
+  ].join("\n");
+
+  const safeName = escapeHtml(payload.name);
+  const safeEmail = escapeHtml(payload.email);
+  const safeOrg = escapeHtml(orgDisplay);
+  const safeTopic = escapeHtml(topicLabel);
+  const safeDate = escapeHtml(meta.formattedPkt);
+  const safeRef = escapeHtml(receiptId);
+  const safeMessage = escapeHtml(payload.message);
+  const replyHref = `mailto:${encodeURIComponent(payload.email)}?subject=${encodeURIComponent(
+    `Re: ${subject}`
+  )}`;
+
+  const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>${escapeHtml(subject)}</title>
+  </head>
+  <body style="margin:0;padding:24px;background-color:#f5f4ee;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#14160e;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #dad8cd;border-radius:12px;overflow:hidden;">
+      <tr>
+        <td style="background-color:#11120f;padding:22px 26px;border-bottom:3px solid #c8f169;">
+          <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#c8f169;font-weight:700;">
+            abdaal.me · Portfolio Contact Relay
+          </div>
+          <h1 style="margin:8px 0 0 0;font-size:20px;line-height:1.3;color:#f1f0e9;font-weight:700;">
+            New message received through abdaal.me
+          </h1>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:24px 26px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;">
+            <tr>
+              <td style="padding:8px 0;width:130px;color:#5c5e52;font-weight:600;vertical-align:top;">Name</td>
+              <td style="padding:8px 0;color:#14160e;font-weight:600;">${safeName}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0;width:130px;color:#5c5e52;font-weight:600;vertical-align:top;border-top:1px solid #ecebe3;">Email</td>
+              <td style="padding:8px 0;border-top:1px solid #ecebe3;">
+                <a href="mailto:${safeEmail}" style="color:#3f6212;text-decoration:none;font-weight:600;">${safeEmail}</a>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0;width:130px;color:#5c5e52;font-weight:600;vertical-align:top;border-top:1px solid #ecebe3;">Organization</td>
+              <td style="padding:8px 0;color:#2b2d24;border-top:1px solid #ecebe3;">${safeOrg}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0;width:130px;color:#5c5e52;font-weight:600;vertical-align:top;border-top:1px solid #ecebe3;">Topic</td>
+              <td style="padding:8px 0;border-top:1px solid #ecebe3;">
+                <span style="display:inline-block;padding:3px 10px;border-radius:999px;background-color:#f0f8d8;color:#3f6212;font-size:12px;font-weight:700;">${safeTopic}</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0;width:130px;color:#5c5e52;font-weight:600;vertical-align:top;border-top:1px solid #ecebe3;">Date &amp; Time</td>
+              <td style="padding:8px 0;color:#2b2d24;border-top:1px solid #ecebe3;">${safeDate}</td>
+            </tr>
+          </table>
+
+          <div style="margin-top:20px;padding:16px 18px;background-color:#f8f7f2;border:1px solid #dad8cd;border-radius:8px;">
+            <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#5c5e52;font-weight:700;margin-bottom:8px;">
+              Message
+            </div>
+            <div style="font-size:14px;line-height:1.65;color:#14160e;white-space:pre-wrap;word-break:break-word;">${safeMessage}</div>
+          </div>
+
+          <div style="margin-top:24px;">
+            <a href="${replyHref}" style="display:inline-block;padding:11px 20px;background-color:#c8f169;color:#14160e;text-decoration:none;border-radius:8px;font-size:14px;font-weight:700;border:1px solid #9ec93c;">
+              Reply to ${safeName} &rarr;
+            </a>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:14px 26px;background-color:#faf9f4;border-top:1px solid #ecebe3;font-size:12px;color:#5c5e52;">
+          Reference ID: <strong style="color:#14160e;">${safeRef}</strong> &middot; Sent safely via Resend for <a href="https://abdaal.me" style="color:#3f6212;text-decoration:none;">abdaal.me</a>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+  return {
+    from: meta.fromEmail,
+    to: [meta.toEmail],
+    reply_to: payload.email,
+    subject,
+    text,
+    html,
+  };
+}
 
 export async function sendViaResend(
-  apiKey: string,
+  config: {
+    apiKey: string;
+    fromEmail: string;
+    toEmail: string;
+  },
   payload: ValidContactPayload,
-  receiptId: string
-): Promise<void> {
+  receiptId: string,
+  formattedPkt: string
+): Promise<EmailSendResult> {
+  const emailBody = buildResendEmailPayload(payload, receiptId, {
+    formattedPkt,
+    fromEmail: config.fromEmail,
+    toEmail: config.toEmail,
+  });
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     signal: AbortSignal.timeout(8000),
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${config.apiKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      from: "Portfolio Contact <onboarding@resend.dev>",
-      to: [PROFILE.email],
-      reply_to: payload.email,
-      subject: `[Portfolio · ${payload.topic}] Message from ${payload.name}`,
-      text: [
-        `Receipt ID: ${receiptId}`,
-        `Name: ${payload.name}`,
-        `Email: ${payload.email}`,
-        `Organization: ${payload.organization || "N/A"}`,
-        `Topic: ${payload.topic}`,
-        "",
-        payload.message,
-      ].join("\n"),
-    }),
+    body: JSON.stringify(emailBody),
   });
 
-  if (!response.ok) {
-    throw new Error(`Resend API responded with HTTP ${response.status}`);
+  let parsedBody: { id?: unknown; message?: unknown } | null = null;
+  try {
+    parsedBody = (await response.json()) as { id?: unknown; message?: unknown };
+  } catch {
+    parsedBody = null;
   }
+
+  if (!response.ok) {
+    const providerHint =
+      typeof parsedBody?.message === "string" ? ` (${parsedBody.message.slice(0, 120)})` : "";
+    throw new Error(`Resend API rejected request with HTTP ${response.status}${providerHint}`);
+  }
+
+  const providerMessageId = typeof parsedBody?.id === "string" ? parsedBody.id.trim() : "";
+  if (!providerMessageId) {
+    throw new Error("Resend API returned HTTP 2xx without an acceptance message ID.");
+  }
+
+  return { providerMessageId };
 }
 
 export class ContactService {
   private readonly rateLimit: ContactRateLimitConfig;
   private readonly ipTimestamps = new Map<string, number[]>();
   private readonly idempotencyStore = new Map<string, IdempotencyRecord>();
-  private readonly localSubmissions: Array<{
-    id: string;
-    receivedAt: string;
-    topic: string;
-    nameInitials: string;
-  }> = [];
   private readonly now: () => number;
   private readonly emailSender?: EmailSender;
 
@@ -138,10 +324,6 @@ export class ContactService {
     };
     this.now = options?.now ?? (() => Date.now());
     this.emailSender = options?.emailSender;
-  }
-
-  public getLocalRecordCount(): number {
-    return this.localSubmissions.length;
   }
 
   private pruneRateWindow(ip: string, currentMs: number): number[] {
@@ -205,7 +387,7 @@ export class ContactService {
         status: 415,
         headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
         body: buildProblemBody({
-          type: "https://ibrahimabdaal.dev/problems/unsupported-media-type",
+          type: "https://abdaal.me/problems/unsupported-media-type",
           title: "Unsupported Media Type",
           status: 415,
           detail: "Requests to this endpoint must use Content-Type: application/json.",
@@ -221,7 +403,7 @@ export class ContactService {
         status: 413,
         headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
         body: buildProblemBody({
-          type: "https://ibrahimabdaal.dev/problems/payload-too-large",
+          type: "https://abdaal.me/problems/payload-too-large",
           title: "Payload Too Large",
           status: 413,
           detail: `Request payload exceeds the ${MAX_CONTACT_BODY_BYTES} byte limit.`,
@@ -237,7 +419,7 @@ export class ContactService {
         status: 400,
         headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
         body: buildProblemBody({
-          type: "https://ibrahimabdaal.dev/problems/invalid-idempotency-key",
+          type: "https://abdaal.me/problems/invalid-idempotency-key",
           title: "Bad Request",
           status: 400,
           detail: "Idempotency-Key header must be 8–128 characters using letters, numbers, '_', '.', ':', or '-'.",
@@ -255,7 +437,7 @@ export class ContactService {
         status: 400,
         headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
         body: buildProblemBody({
-          type: "https://ibrahimabdaal.dev/problems/malformed-json",
+          type: "https://abdaal.me/problems/malformed-json",
           title: "Bad Request",
           status: 400,
           detail: "Request body is not valid JSON.",
@@ -271,7 +453,7 @@ export class ContactService {
         status: 422,
         headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
         body: buildProblemBody({
-          type: "https://ibrahimabdaal.dev/problems/validation-error",
+          type: "https://abdaal.me/problems/validation-error",
           title: "Unprocessable Content",
           status: 422,
           detail: "One or more fields failed validation.",
@@ -292,7 +474,7 @@ export class ContactService {
         status: 422,
         headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
         body: buildProblemBody({
-          type: "https://ibrahimabdaal.dev/problems/honeypot-triggered",
+          type: "https://abdaal.me/problems/honeypot-triggered",
           title: "Unprocessable Content",
           status: 422,
           detail: "Automated spam trap field must remain empty.",
@@ -314,7 +496,7 @@ export class ContactService {
             status: 409,
             headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
             body: buildProblemBody({
-              type: "https://ibrahimabdaal.dev/problems/idempotency-conflict",
+              type: "https://abdaal.me/problems/idempotency-conflict",
               title: "Conflict",
               status: 409,
               detail: "This Idempotency-Key was already used with a different request payload.",
@@ -335,7 +517,23 @@ export class ContactService {
       }
     }
 
-    // 8. Sliding-window per-IP rate limiting (with global cardinality bound)
+    // 8. Verify real email relay configuration before pretending any delivery succeeded
+    const config = resolveContactConfig();
+    if (!this.emailSender && !config.resendApiKey) {
+      return {
+        status: 503,
+        headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
+        body: buildProblemBody({
+          type: "https://abdaal.me/problems/email-service-not-configured",
+          title: "Service Unavailable",
+          status: 503,
+          detail: `Automated email relay is not configured on this deployment yet. Your message was NOT sent — please email ${config.toEmail} directly.`,
+          instance,
+        }),
+      };
+    }
+
+    // 9. Sliding-window per-IP rate limiting (with global cardinality bound)
     this.enforceIpMapBound(currentMs);
     const recent = this.pruneRateWindow(input.clientIp, currentMs);
     if (recent.length >= this.rateLimit.maxRequests) {
@@ -353,97 +551,89 @@ export class ContactService {
           "X-RateLimit-Reset": String(Math.ceil(resetMs / 1000)),
         },
         body: buildProblemBody({
-          type: "https://ibrahimabdaal.dev/problems/rate-limit-exceeded",
+          type: "https://abdaal.me/problems/rate-limit-exceeded",
           title: "Too Many Requests",
           status: 429,
           detail: `Rate limit reached (${this.rateLimit.maxRequests} submissions per ${Math.round(
             this.rateLimit.windowMs / 60000
-          )} minutes). Wait ${retryAfterSec}s or email ${PROFILE.email} directly.`,
+          )} minutes). Wait ${retryAfterSec}s or email ${config.toEmail} directly.`,
           instance,
         }),
       };
     }
 
-    // Consume slot
+    // Reserve slot before dispatching upstream email; roll back if upstream rejects/fails
     recent.push(currentMs);
     this.ipTimestamps.set(input.clientIp, recent);
-    const remaining = Math.max(0, this.rateLimit.maxRequests - recent.length);
-    const resetEpochSec = Math.ceil((currentMs + this.rateLimit.windowMs) / 1000);
 
     const receiptId = `msg_${crypto.randomBytes(6).toString("hex")}`;
     const receivedAt = new Date(currentMs).toISOString();
+    const formattedPkt = formatPakistanDateTime(currentMs);
 
-    const resendKey = process.env.RESEND_API_KEY?.trim();
-    let deliveryMode: "resend" | "recorded-local" = "recorded-local";
-    let notice =
-      `Message validated and recorded locally for this deployment (external SMTP/Resend relay key is not configured). For fastest reply, email ${PROFILE.email} directly.`;
+    let sendResult: EmailSendResult;
+    try {
+      if (this.emailSender) {
+        sendResult = await this.emailSender(payload, receiptId, {
+          formattedPkt,
+          fromEmail: config.fromEmail,
+          toEmail: config.toEmail,
+        });
+      } else {
+        sendResult = await sendViaResend(
+          {
+            apiKey: config.resendApiKey as string,
+            fromEmail: config.fromEmail,
+            toEmail: config.toEmail,
+          },
+          payload,
+          receiptId,
+          formattedPkt
+        );
+      }
+    } catch {
+      // Do not consume rate-limit quota on upstream email relay errors
+      recent.pop();
+      if (recent.length === 0) {
+        this.ipTimestamps.delete(input.clientIp);
+      } else {
+        this.ipTimestamps.set(input.clientIp, recent);
+      }
 
-    if (this.emailSender) {
-      try {
-        await this.emailSender(payload, receiptId);
-        deliveryMode = "resend";
-        notice = `Message dispatched via configured mail relay. Reference ID: ${receiptId}.`;
-      } catch {
-        return {
+      return {
+        status: 502,
+        headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
+        body: buildProblemBody({
+          type: "https://abdaal.me/problems/upstream-delivery-failed",
+          title: "Bad Gateway",
           status: 502,
-          headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
-          body: buildProblemBody({
-            type: "https://ibrahimabdaal.dev/problems/upstream-delivery-failed",
-            title: "Bad Gateway",
-            status: 502,
-            detail: `Mail relay could not deliver right now. Please email ${PROFILE.email} directly.`,
-            instance,
-          }),
-        };
-      }
-    } else if (resendKey) {
-      try {
-        await sendViaResend(resendKey, payload, receiptId);
-        deliveryMode = "resend";
-        notice = `Message forwarded cleanly via Resend to ${PROFILE.email}. Reference ID: ${receiptId}.`;
-      } catch {
-        return {
-          status: 502,
-          headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
-          body: buildProblemBody({
-            type: "https://ibrahimabdaal.dev/problems/upstream-delivery-failed",
-            title: "Bad Gateway",
-            status: 502,
-            detail: `External email provider returned an error. Please email ${PROFILE.email} directly.`,
-            instance,
-          }),
-        };
-      }
-    } else {
-      // Bounded in-memory log without raw PII exposure
-      this.localSubmissions.push({
-        id: receiptId,
-        receivedAt,
-        topic: payload.topic,
-        nameInitials: payload.name.slice(0, 2).toUpperCase(),
-      });
-      if (this.localSubmissions.length > 100) {
-        this.localSubmissions.shift();
-      }
+          detail: `Email provider could not accept your message right now. Please retry or email ${config.toEmail} directly.`,
+          instance,
+        }),
+      };
     }
+
+    const remaining = Math.max(0, this.rateLimit.maxRequests - recent.length);
+    const resetEpochSec = Math.ceil((currentMs + this.rateLimit.windowMs) / 1000);
 
     const receipt: ContactReceipt = {
       id: receiptId,
       receivedAt,
-      deliveryMode,
-      notice,
-      directEmail: PROFILE.email,
+      receivedAtPkt: formattedPkt,
+      deliveryStatus: "accepted_by_provider",
+      provider: "resend",
+      providerMessageId: sendResult.providerMessageId,
+      notice: `Accepted by Resend for delivery to ${config.toEmail}. Final inbox delivery is handled by the email provider.`,
+      directEmail: config.toEmail,
       topic: payload.topic,
     };
 
     if (scopedIdempotencyKey) {
       this.idempotencyStore.set(scopedIdempotencyKey, {
         payloadHash,
-        status: 201,
+        status: 202,
         body: receipt,
         createdAt: currentMs,
       });
-      // Cap idempotency cache to prevent memory exhaustion
       while (this.idempotencyStore.size > MAX_IDEMPOTENCY_ENTRIES) {
         const oldestKey = this.idempotencyStore.keys().next().value;
         if (!oldestKey) break;
@@ -452,7 +642,7 @@ export class ContactService {
     }
 
     return {
-      status: 201,
+      status: 202,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "no-store",

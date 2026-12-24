@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     const result = queryProjects(rawParams);
     if (!result.ok) {
       return createProblemResponse({
-        type: "https://ibrahimabdaal.dev/problems/invalid-query",
+        type: "https://abdaal.me/problems/invalid-query",
         title: "Unprocessable Content",
         status: 422,
         detail: "One or more project filter query parameters are invalid.",
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
     });
   } catch {
     return createProblemResponse({
-      type: "https://ibrahimabdaal.dev/problems/internal-error",
+      type: "https://abdaal.me/problems/internal-error",
       title: "Internal Server Error",
       status: 500,
       detail: "Unable to query projects at this time.",

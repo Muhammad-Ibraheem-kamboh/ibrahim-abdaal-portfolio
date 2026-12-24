@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
       return new Response(
         JSON.stringify(
           buildProblemBody({
-            type: "https://ibrahimabdaal.dev/problems/payload-too-large",
+            type: "https://abdaal.me/problems/payload-too-large",
             title: "Payload Too Large",
             status: 413,
             detail: `Request payload exceeds the ${MAX_CONTACT_BODY_BYTES} byte limit.`,
@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
     return new Response(
       JSON.stringify(
         buildProblemBody({
-          type: "https://ibrahimabdaal.dev/problems/internal-error",
+          type: "https://abdaal.me/problems/internal-error",
           title: "Internal Server Error",
           status: 500,
           detail: "An unexpected error occurred while processing your message.",

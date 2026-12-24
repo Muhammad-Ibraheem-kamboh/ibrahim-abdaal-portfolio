@@ -47,11 +47,15 @@ npm test
 npm run build
 ```
 
-## Deploy on Vercel
+## Deploy on Vercel (`https://abdaal.me`)
 
-1. Import this repository in [Vercel](https://vercel.com).
-2. Set `NEXT_PUBLIC_SITE_URL` to your production domain for canonical metadata and sitemaps.
-3. Optionally configure `RESEND_API_KEY` to enable live outbound email relay on `POST /api/v1/contact`.
+1. Import this repository in [Vercel](https://vercel.com) and connect your custom domain (`https://abdaal.me`).
+2. Configure environment variables:
+   - `NEXT_PUBLIC_SITE_URL=https://abdaal.me`
+   - `RESEND_API_KEY=<your-resend-secret>`
+   - `CONTACT_TO_EMAIL=alikamboh3543784@gmail.com`
+   - `CONTACT_FROM_EMAIL=Portfolio <contact@abdaal.me>`
+3. Verify your sending domain in Resend (`SPF` + `DKIM` TXT records in DNS) so submissions deliver directly to Gmail without fake local fallback.
 
 ## License
 
