@@ -20,6 +20,7 @@ import {
   FileTextIcon,
   GithubIcon,
   LinkedinIcon,
+  LockIcon,
   MailIcon,
   SendIcon,
   XIcon,
@@ -146,10 +147,13 @@ function getPrimaryLink(project: ProjectItem): { label: string; url: string } {
   if (project.liveUrl && project.slug === "techforall") {
     return { label: "Live Prototype", url: project.liveUrl };
   }
+  if (project.liveUrl && project.slug === "studybuddy") {
+    return { label: "Download APK", url: project.liveUrl };
+  }
   if (project.liveUrl && project.slug === "mindpulse-ai") {
     return { label: "Live Web Studio", url: project.liveUrl };
   }
-  if (project.liveUrl && project.slug === "academic-management-system") {
+  if (project.liveUrl && (project.slug === "academic-management-system" || project.slug === "akhuwat-college-kasur-cms")) {
     return { label: "Live Demo", url: project.liveUrl };
   }
   if (project.repoUrl && project.repoUrl !== PROFILE.githubUrl) {
@@ -163,9 +167,13 @@ function getPrimaryLink(project: ProjectItem): { label: string; url: string } {
 
 function getSecondaryLink(
   project: ProjectItem
-): { label: string; url?: string; comingSoon?: string } | null {
-  if (project.comingSoonNote) {
-    return { label: "Repository (Private)", comingSoon: project.comingSoonNote };
+): { label: string; url?: string; comingSoon?: string; isPrivate?: boolean } | null {
+  if (project.isPrivateRepo || project.comingSoonNote) {
+    return {
+      label: "Private Repo",
+      comingSoon: project.privateRepoNote || project.comingSoonNote || "This repository is private on GitHub.",
+      isPrivate: true,
+    };
   }
   if (project.liveUrl && project.repoUrl) {
     return { label: "View Repo", url: project.repoUrl };
@@ -180,6 +188,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
   const [introDone, setIntroDone] = useState(false);
   const [activeFilter, setActiveFilter] = useState<FilterValue>("all");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [privateNoticeOpen, setPrivateNoticeOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const handleIntroComplete = useCallback(() => setIntroDone(true), []);
 
@@ -211,7 +220,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
     }
     toastTimerRef.current = window.setTimeout(() => {
       setToastVisible(false);
-    }, 2600);
+    }, 3800);
   };
 
   const copyText = (text: string, successMsg: string) => {
@@ -873,15 +882,36 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                           )}
                           <span>{project.status}</span>
                         </span>
-                        <a
-                          href={primaryLink.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="arrow-nudge inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline shrink-0"
-                        >
-                          <span>{primaryLink.label}</span>
-                          <ArrowUpRightIcon className="w-3.5 h-3.5" />
-                        </a>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {project.isPrivateRepo && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                showToast(
+                                  project.privateRepoNote ||
+                                    "Private repository on GitHub — source code is kept private."
+                                );
+                              }}
+                              title="Repository is private on GitHub"
+                              className="inline-flex items-center gap-1 rounded border border-dashed border-line bg-bg px-2 py-0.5 font-mono text-[11px] text-muted hover:border-accent hover:text-accent transition-colors cursor-pointer"
+                            >
+                              <LockIcon className="w-3 h-3" />
+                              <span>Private Repo</span>
+                            </button>
+                          )}
+                          {(project.liveUrl || (project.repoUrl && !project.isPrivateRepo)) && (
+                            <a
+                              href={primaryLink.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="arrow-nudge inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline shrink-0"
+                            >
+                              <span>{primaryLink.label}</span>
+                              <ArrowUpRightIcon className="w-3.5 h-3.5" />
+                            </a>
+                          )}
+                        </div>
                       </div>
 
                       <h3 className="mt-2.5 text-lg font-bold text-ink tracking-tight">{project.title}</h3>
@@ -911,7 +941,10 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                       </div>
                       <button
                         type="button"
-                        onClick={() => setSelectedProject(project)}
+                        onClick={() => {
+                          setPrivateNoticeOpen(false);
+                          setSelectedProject(project);
+                        }}
                         className="open-modal-btn pill-action shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded border border-line bg-bg text-xs font-medium text-ink hover:border-accent hover:text-accent cursor-pointer"
                       >
                         <span>Details</span>
@@ -1491,55 +1524,82 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
 
             <div
               id="modalFooter"
-              className="px-6 py-4 border-t border-line bg-bg/60 flex flex-wrap items-center justify-between gap-2.5"
+              className="px-6 py-4 border-t border-line bg-bg/60 space-y-3"
             >
-              <Link
-                href={`/work/${selectedProject.slug}`}
-                onClick={() => setSelectedProject(null)}
-                className="text-xs font-mono text-muted hover:text-accent transition-colors"
-              >
-                Full Case Study &amp; Diagrams →
-              </Link>
+              {privateNoticeOpen && selectedProject.isPrivateRepo && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-lg border border-dashed border-accent/50 bg-panel px-3.5 py-2.5 text-xs text-muted leading-relaxed"
+                >
+                  <span className="font-semibold text-ink">Private GitHub Repository: </span>
+                  {selectedProject.privateRepoNote ||
+                    selectedProject.comingSoonNote ||
+                    "This repository is kept private on GitHub."}
+                </div>
+              )}
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                {(() => {
-                  const sec = getSecondaryLink(selectedProject);
-                  const pri = getPrimaryLink(selectedProject);
-                  return (
-                    <>
-                      {sec && sec.comingSoon && (
-                        <button
-                          type="button"
-                          onClick={() => showToast(sec.comingSoon!)}
-                          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded border border-dashed border-line bg-bg text-xs font-medium text-muted hover:border-accent hover:text-accent transition-colors cursor-pointer"
-                        >
-                          <ClockIcon className="w-3.5 h-3.5" />
-                          <span>{sec.label}</span>
-                        </button>
-                      )}
-                      {sec && sec.url && (
-                        <a
-                          href={sec.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded border border-line bg-bg text-xs font-medium text-ink hover:border-accent hover:text-accent transition-colors"
-                        >
-                          <span>{sec.label}</span>
-                          <ExternalLinkIcon className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                      <a
-                        href={pri.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 h-9 px-4 rounded bg-cta text-ctaInk text-xs font-semibold hover:brightness-95 transition-all"
-                      >
-                        <span>{pri.label}</span>
-                        <ArrowUpRightIcon className="w-3.5 h-3.5" />
-                      </a>
-                    </>
-                  );
-                })()}
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <Link
+                  href={`/work/${selectedProject.slug}`}
+                  onClick={() => setSelectedProject(null)}
+                  className="text-xs font-mono text-muted hover:text-accent transition-colors"
+                >
+                  Full Case Study &amp; Diagrams →
+                </Link>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {(() => {
+                    const sec = getSecondaryLink(selectedProject);
+                    const pri = getPrimaryLink(selectedProject);
+                    const hasPublicPrimary = Boolean(
+                      selectedProject.liveUrl || (selectedProject.repoUrl && !selectedProject.isPrivateRepo)
+                    );
+                    return (
+                      <>
+                        {sec && sec.comingSoon && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPrivateNoticeOpen((prev) => !prev);
+                              showToast(sec.comingSoon!);
+                            }}
+                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded border border-dashed border-line bg-bg text-xs font-medium text-muted hover:border-accent hover:text-accent transition-colors cursor-pointer"
+                          >
+                            {sec.isPrivate ? (
+                              <LockIcon className="w-3.5 h-3.5" />
+                            ) : (
+                              <ClockIcon className="w-3.5 h-3.5" />
+                            )}
+                            <span>{sec.label}</span>
+                          </button>
+                        )}
+                        {sec && sec.url && (
+                          <a
+                            href={sec.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded border border-line bg-bg text-xs font-medium text-ink hover:border-accent hover:text-accent transition-colors"
+                          >
+                            <span>{sec.label}</span>
+                            <ExternalLinkIcon className="w-3.5 h-3.5" />
+                          </a>
+                        )}
+                        {hasPublicPrimary && (
+                          <a
+                            href={pri.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 h-9 px-4 rounded bg-cta text-ctaInk text-xs font-semibold hover:brightness-95 transition-all"
+                          >
+                            <span>{pri.label}</span>
+                            <ArrowUpRightIcon className="w-3.5 h-3.5" />
+                          </a>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
               </div>
             </div>
           </div>
@@ -1639,6 +1699,10 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                   <li>
                     <strong className="text-ink">Khabar (Android, Kotlin 2.0.21):</strong> Campus announcement triage
                     with deterministic rules, ML Kit OCR, Android Keystore AES-GCM, and ToneSynth 44.1 kHz PCM alerts.
+                  </li>
+                  <li>
+                    <strong className="text-ink">StudyBuddy (Android, v1.0.1 APK):</strong> Floating math tutor overlay
+                    using ML Kit OCR, Firebase AI Logic + App Check, and a rate-limited Cloud Functions backup proxy.
                   </li>
                   <li>
                     <strong className="text-ink">Apex Windows Optimizer Pro (v1.0.0):</strong> Zero-dependency Node.js

@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ShieldCheck } from "@phosph
 import { PROJECTS, getAdjacentProjects, getProjectBySlug } from "@/data/projects";
 import { DoubleBezel } from "@/components/ui/DoubleBezel";
 import { ButtonInButton } from "@/components/ui/ButtonInButton";
+import { PrivateRepoButton } from "@/components/work/PrivateRepoButton";
 import { SystemAnatomyFlow } from "@/components/work/SystemAnatomyFlow";
 import { KhabarPreview } from "@/components/previews/KhabarPreview";
 import { SecureWalkiePreview } from "@/components/previews/SecureWalkiePreview";
@@ -116,15 +117,27 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </p>
 
         {/* Actions */}
-        <div className="mt-7 flex flex-wrap items-center gap-3">
+        <div className="mt-7 flex flex-wrap items-start gap-3">
           {project.liveUrl && (
-            <ButtonInButton href={project.liveUrl} external label="Open Live Deployment" variant="primary" />
+            <ButtonInButton
+              href={project.liveUrl}
+              external
+              label={project.slug === "studybuddy" ? "Download APK Release" : "Open Live Deployment"}
+              variant="primary"
+            />
           )}
-          {project.repoUrl && (
+          {project.repoUrl && !project.isPrivateRepo && (
             <ButtonInButton
               href={project.repoUrl}
               external
               label="Inspect Source Repository"
+              variant={project.liveUrl ? "secondary" : "primary"}
+            />
+          )}
+          {project.isPrivateRepo && (
+            <PrivateRepoButton
+              label="Private Repo"
+              note={project.privateRepoNote || project.comingSoonNote}
               variant={project.liveUrl ? "secondary" : "primary"}
             />
           )}
@@ -342,7 +355,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
               <ButtonInButton href="/contact" label="Ask Muhammad Ibrahim" variant="secondary" />
-              {project.repoUrl && (
+              {project.repoUrl && !project.isPrivateRepo && (
                 <a
                   href={project.repoUrl}
                   target="_blank"
@@ -353,6 +366,14 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                   <span>GitHub Source</span>
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
+              )}
+              {project.isPrivateRepo && (
+                <span
+                  className="inline-flex min-h-[44px] items-center font-mono text-xs"
+                  style={{ color: "var(--ink-subtle)" }}
+                >
+                  Source: Private GitHub Repository
+                </span>
               )}
             </div>
           </DoubleBezel>

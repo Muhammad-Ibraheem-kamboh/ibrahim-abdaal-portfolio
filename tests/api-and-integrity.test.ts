@@ -23,7 +23,7 @@ test("Portfolio factual honesty invariants: zero fabricated links, grades, or mi
   assert.equal(serialized.includes("daily-expense-tracker"), false);
   assert.equal(serialized.includes("anasmujahid65-crypto/TechForAll"), false);
 
-  // Every listed project must point to its own verified repository or live deployment URL
+  // Every listed project must point to a verified public repo, live HTTPS URL, or explicitly marked private repository
   for (const project of PROJECTS) {
     const hasSpecificRepo = Boolean(
       project.repoUrl &&
@@ -31,12 +31,27 @@ test("Portfolio factual honesty invariants: zero fabricated links, grades, or mi
         project.repoUrl.length > "https://github.com/Muhammad-Ibraheem-kamboh/".length
     );
     const hasLiveUrl = Boolean(project.liveUrl && /^https:\/\//.test(project.liveUrl));
+    const hasExplicitPrivateNote = Boolean(
+      project.isPrivateRepo && project.privateRepoNote && project.privateRepoNote.trim().length > 10
+    );
     assert.equal(
-      hasSpecificRepo || hasLiveUrl,
+      hasSpecificRepo || hasLiveUrl || hasExplicitPrivateNote,
       true,
-      `Project ${project.slug} must have a repository-specific GitHub URL or live HTTPS deployment`
+      `Project ${project.slug} must have a repository-specific GitHub URL, live HTTPS deployment, or explicit privateRepoNote`
     );
   }
+
+  // StudyBuddy & private repos verification
+  const studybuddy = getProjectBySlug("studybuddy");
+  assert.ok(studybuddy, "studybuddy project must exist");
+  assert.equal(studybuddy.isPrivateRepo, true);
+  assert.match(studybuddy.liveUrl ?? "", /studybuddy-download\/releases/);
+
+  const cms = getProjectBySlug("akhuwat-college-kasur-cms");
+  assert.equal(cms?.isPrivateRepo, true);
+
+  const tfa = getProjectBySlug("techforall");
+  assert.equal(tfa?.isPrivateRepo, true);
 
   // Only verified LinkedIn handle & zero invented Twitter/X handles
   assert.equal(/twitter\.com|x\.com\/[^/]/i.test(serialized), false);
@@ -102,8 +117,8 @@ test("Projects query service filters, searches, paginates, and rejects invalid p
   const all = queryProjects({});
   assert.equal(all.ok, true);
   if (all.ok) {
-    assert.equal(all.data.total, 9);
-    assert.equal(all.data.items.length, 9);
+    assert.equal(all.data.total, 10);
+    assert.equal(all.data.items.length, 10);
     assert.equal(all.data.hasNext, false);
     assert.equal(all.data.hasPrev, false);
   }
@@ -111,7 +126,7 @@ test("Projects query service filters, searches, paginates, and rejects invalid p
   const flagship = queryProjects({ tier: "flagship" });
   assert.equal(flagship.ok, true);
   if (flagship.ok) {
-    assert.equal(flagship.data.total, 4);
+    assert.equal(flagship.data.total, 5);
     assert.ok(flagship.data.items.every((p) => p.tier === "flagship"));
   }
 

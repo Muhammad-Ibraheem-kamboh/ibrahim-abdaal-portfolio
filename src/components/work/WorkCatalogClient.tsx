@@ -17,11 +17,11 @@ const CATEGORIES = [
   { id: "impact", label: "Social Impact" },
 ] as const;
 
-const TIERS = [
+const TIER_DEFINITIONS = [
   { id: "all", label: "All Tiers" },
-  { id: "flagship", label: "Flagship (4)" },
-  { id: "supporting", label: "Supporting (4)" },
-  { id: "impact", label: "Impact (1)" },
+  { id: "flagship", label: "Flagship" },
+  { id: "supporting", label: "Supporting" },
+  { id: "impact", label: "Impact" },
 ] as const;
 
 interface WorkCatalogClientProps {
@@ -45,7 +45,7 @@ export function WorkCatalogClient({ initialProjects }: WorkCatalogClientProps) {
       if (cat !== "all") params.set("category", cat);
       if (t !== "all") params.set("tier", t);
       if (q.trim()) params.set("q", q.trim());
-      params.set("limit", "20");
+      params.set("limit", "50");
 
       const res = await fetch(`/api/v1/projects?${params.toString()}`, { signal });
       if (!res.ok) {
@@ -123,8 +123,13 @@ export function WorkCatalogClient({ initialProjects }: WorkCatalogClientProps) {
 
             {/* Tier Selector */}
             <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by project tier">
-              {TIERS.map((t) => {
+              {TIER_DEFINITIONS.map((t) => {
                 const active = tier === t.id;
+                const count =
+                  t.id === "all"
+                    ? null
+                    : initialProjects.filter((p) => p.tier === t.id).length;
+                const displayLabel = count === null ? t.label : `${t.label} (${count})`;
                 return (
                   <button
                     key={t.id}
@@ -138,7 +143,7 @@ export function WorkCatalogClient({ initialProjects }: WorkCatalogClientProps) {
                       color: active ? "var(--accent-ink)" : "var(--ink-muted)",
                     }}
                   >
-                    {t.label}
+                    {displayLabel}
                   </button>
                 );
               })}

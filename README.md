@@ -24,11 +24,12 @@ Official engineering & builder portfolio of **Muhammad Ibraheem (Ibrahim Abdaal)
 2. **PureVoice Studio Pro** — Python/Flask & Colab AI vocal stem isolation, YouTube extractor & FFmpeg silence trimmer.
 3. **MindPulse AI (Blinkr)** — Privacy-first on-device 6DoF head pose & eye-strain telemetry studio.
 4. **Khabar** — Android (Kotlin / Jetpack Compose) campus announcement triage with ML Kit OCR & AES-GCM keystore security.
-5. **Apex Windows Optimizer Pro** — Loopback Node.js + PowerShell WMI/CIM Windows diagnostics & RAM tuner.
-6. **Clean Urdu & English Typography** — Chrome MV3 zero-reflow Nastaleeq web typography extension.
-7. **Akhuwat College Kasur CMS** — Full-stack TypeScript, React 19, Express & Drizzle/PostgreSQL campus ERP.
-8. **Secure Walkie MVP** — Flutter offline LAN peer-to-peer chat & file sharing (UDP 45456 + TCP 45455).
-9. **Akhuwat Academic Management System** — Zero-backend institutional portal exhibited at Lahore Science Mela 2025.
+5. **StudyBuddy** — Floating Android math & AI study tutor using ML Kit OCR, Firebase AI Logic + App Check, and Cloud Functions (`v1.0.1` APK + private source repo).
+6. **Apex Windows Optimizer Pro** — Loopback Node.js + PowerShell WMI/CIM Windows diagnostics & RAM tuner.
+7. **Clean Urdu & English Typography** — Chrome MV3 zero-reflow Nastaleeq web typography extension.
+8. **Akhuwat College Kasur CMS** — Full-stack TypeScript, React 19, Express & Drizzle/PostgreSQL campus ERP (live deployment + private source repo).
+9. **Secure Walkie MVP** — Flutter offline LAN peer-to-peer chat & file sharing (UDP 45456 + TCP 45455).
+10. **Akhuwat Academic Management System** — Zero-backend institutional portal exhibited at Lahore Science Mela 2025.
 
 ## Getting Started
 

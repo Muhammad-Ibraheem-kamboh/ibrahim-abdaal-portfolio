@@ -36,6 +36,8 @@ export interface ProjectItem {
   featured: boolean;
   repoUrl?: string;
   liveUrl?: string;
+  isPrivateRepo?: boolean;
+  privateRepoNote?: string;
   comingSoonNote?: string;
   releaseTag?: string;
   previewImage?: string;
@@ -68,8 +70,11 @@ export const PROJECTS: ProjectItem[] = [
     role: "Founder / Youth Programs & Student Logistics Lead",
     featured: true,
     liveUrl: "https://tech-for-all-mauve.vercel.app/",
+    isPrivateRepo: true,
+    privateRepoNote:
+      "Private repository on GitHub — TechForAll source code is kept private by the team, while the live prototype is open to explore.",
     comingSoonNote:
-      "TechForAll internal source repository is maintained privately by the team — live prototype is open above.",
+      "Private repository on GitHub — TechForAll source code is kept private by the team, while the live prototype is open above.",
     previewImage: "/images/projects/techforall-live.png",
     secondaryImage: "/images/techforall/logo-light.png",
     techStack: [
@@ -204,6 +209,60 @@ export const PROJECTS: ProjectItem[] = [
     ],
   },
   {
+    slug: "studybuddy",
+    title: "StudyBuddy — Floating Math & AI Screen Tutor",
+    shortTitle: "StudyBuddy",
+    subtitle: "Floating Android overlay using ML Kit OCR, Firebase AI Logic + App Check, and Cloud Functions",
+    category: "android",
+    categoryLabel: "Android & AI Overlay",
+    portfolioCategories: ["ai-campus", "mobile-offline"],
+    tier: "flagship",
+    year: "2026",
+    status: "Released v1.0.1 APK · Private Repo",
+    role: "Creator & Android Security Architect",
+    featured: true,
+    liveUrl: "https://github.com/Muhammad-Ibraheem-kamboh/studybuddy-download/releases/latest",
+    isPrivateRepo: true,
+    privateRepoNote:
+      "Private repository on GitHub (studybuddy-private) — Android source and Cloud Functions backend are kept private for key & abuse protection; the signed v1.0.1 APK is available to download.",
+    comingSoonNote:
+      "Private repository on GitHub (studybuddy-private) — use Download APK to get the signed v1.0.1 Android release.",
+    releaseTag: "v1.0.1",
+    techStack: [
+      "Kotlin",
+      "Jetpack Compose",
+      "ML Kit OCR",
+      "Firebase AI Logic",
+      "Firebase App Check",
+      "Cloud Functions",
+    ],
+    techIcons: ["/icons/tech/kotlin.svg", "/icons/tech/android.svg"],
+    summary:
+      "A lightweight 2.8 MB floating Discrete Math and university Math study companion for Android. Uses on-device ML Kit text recognition over a floating overlay window to extract on-screen problems and solve them through Firebase AI Logic secured with Firebase App Check and a hardened Cloud Functions backup proxy.",
+    problem:
+      "University students working through Discrete Math and calculus exercises constantly break focus copying equations across tabs, while naive AI mobile apps hardcode raw API keys directly inside downloadable APKs.",
+    architectureSummary:
+      "`StudyBuddyOverlayService` and `ScreenTextExtractor` capture and OCR screen text locally with Google ML Kit, then dispatch verified requests via `GeminiMathAi` (Firebase AI Logic + App Check) with a server-side Cloud Functions `groqProxy` fallback storing secrets in Firebase Secret Manager.",
+    aiWorkflowNote:
+      "Engineered explicit security gates alongside Jetpack Compose UI: moved Groq backup calls off-device into Cloud Functions (`functions/src/groqProxy.ts`), excluded `.env` keys via `secrets.ignoreList`, and verified release builds with DEX secret scanning.",
+    securityAndHonestyNotes: [
+      "Private Repository (`studybuddy-private`): Android source code and Cloud Functions backend are maintained in a private GitHub repository; signed release APK (`StudyBuddy-v1.0.1.apk`, SHA-256 verified) is distributed publicly via `studybuddy-download`.",
+      "Zero API secrets compiled into APK `BuildConfig` (`GEMINI_API_KEY` and `GROQ_API_KEY` excluded via `secrets.ignoreList`, verified with R8 DEX secret scans).",
+      "Cloud Functions proxy enforces Firebase Auth ID token verification (`checkRevoked = true`), App Check validation, strict payload size limits, and per-UID rate limiting (15 req/min, 200 req/day).",
+    ],
+    systemAnatomy: [
+      { node: "Floating Android Overlay + ML Kit OCR", detail: "`ScreenCaptureEngine` & `ScreenTextExtractor` read problems on-device", layer: "input" },
+      { node: "Firebase AI Logic + App Check", detail: "Authenticated Gemini reasoning via reCAPTCHA Release App Check", layer: "process" },
+      { node: "Cloud Functions Backup Proxy", detail: "Secret Manager key isolation, token checks & 15/min rate limit", layer: "security" },
+      { node: "Signed Release APK (v1.0.1 · 2.8 MB)", detail: "R8 minified release verified with clean DEX secret scan", layer: "output" },
+    ],
+    verifiedHighlights: [
+      "Public signed v1.0.1 APK (2.8 MB, SHA-256 verified) hosted cleanly via `studybuddy-download` releases.",
+      "Android unit/Robolectric tests, Lint checks, R8 minification, and DEX zero-secret scans documented clean.",
+      "Zero client-exposed API keys — Firebase App Check and Secret Manager isolate backend credentials.",
+    ],
+  },
+  {
     slug: "apex-windows-optimizer",
     title: "Apex Windows Optimizer Pro — Loopback Diagnostics",
     shortTitle: "Apex Optimizer",
@@ -317,6 +376,9 @@ export const PROJECTS: ProjectItem[] = [
     role: "Creator & Technical Exhibitor",
     featured: false,
     liveUrl: "https://cms-akhuwat-college-kasur.vercel.app",
+    isPrivateRepo: true,
+    privateRepoNote:
+      "Private / archived source repository — the 2025 single-file HTML exhibition evolved into the private Akhuwat College Kasur CMS repository, with the live portal open to explore.",
     comingSoonNote:
       "Original 2025 single-file HTML exhibition repository was archived when evolved into the live Akhuwat College Kasur CMS above.",
     previewImage: "/images/projects/ams-live.png",
@@ -459,8 +521,11 @@ export const PROJECTS: ProjectItem[] = [
     role: "Creator & Systems Architect",
     featured: true,
     liveUrl: "https://cms-akhuwat-college-kasur.vercel.app",
+    isPrivateRepo: true,
+    privateRepoNote:
+      "Private repository on GitHub (akhuwat-college-kasur-cms) — source code is kept private to protect institutional workflows, while the live deployment is open to explore.",
     comingSoonNote:
-      "Akhuwat College Kasur CMS source repository is maintained privately — live production deployment is open above.",
+      "Private repository on GitHub (akhuwat-college-kasur-cms) — live production deployment is open above.",
     techStack: [
       "TypeScript",
       "React 19",

@@ -89,6 +89,18 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
                 {project.releaseTag}
               </span>
             )}
+            {project.isPrivateRepo && (
+              <span
+                className="rounded-full border border-dashed px-2.5 py-1 font-mono text-[10px] font-medium backdrop-blur-md"
+                style={{
+                  borderColor: "var(--border-strong)",
+                  backgroundColor: "var(--glass-bg)",
+                  color: "var(--ink-muted)",
+                }}
+              >
+                Private Repo
+              </span>
+            )}
           </div>
         </Link>
 
