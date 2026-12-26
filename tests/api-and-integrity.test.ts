@@ -180,7 +180,9 @@ test("ContactService rejects unconfigured relay cleanly (503) and enforces valid
 
   // 0. Unconfigured Resend relay must NEVER fake success (must return 503)
   const prevResend = process.env.RESEND_API_KEY;
+  const prevAppwrite = process.env.APPWRITE_API_KEY;
   delete process.env.RESEND_API_KEY;
+  delete process.env.APPWRITE_API_KEY;
   try {
     const noRelay = await unconfiguredService.handleSubmission({
       rawBody: validBody,
@@ -192,6 +194,7 @@ test("ContactService rejects unconfigured relay cleanly (503) and enforces valid
     assert.match(noRelay.headers["Content-Type"], /application\/problem\+json/);
   } finally {
     if (prevResend !== undefined) process.env.RESEND_API_KEY = prevResend;
+    if (prevAppwrite !== undefined) process.env.APPWRITE_API_KEY = prevAppwrite;
   }
 
   const service = new ContactService({
@@ -440,6 +443,9 @@ test("ContactService formats escaped HTML + plain-text Resend payloads, PKT time
     {
       name: 'Bilal <script>alert("xss")</script>',
       email: "bilal.test@example.com",
+      whatsapp: "+923001234567",
+      service: "website",
+      budget: "PKR 30,000",
       organization: "IBA & Co",
       topic: "architecture",
       message: "Line 1 <img src=x onerror=alert(1)>\nLine 2",
@@ -456,7 +462,7 @@ test("ContactService formats escaped HTML + plain-text Resend payloads, PKT time
   assert.equal(built.from, "Portfolio <contact@abdaal.me>");
   assert.deepEqual(built.to, ["alikamboh3543784@gmail.com"]);
   assert.equal(built.reply_to, "bilal.test@example.com");
-  assert.match(built.subject, /^New Portfolio Inquiry \| Bilal .* \| Architecture & Security$/);
+  assert.match(built.subject, /^New Portfolio Inquiry \| Bilal .* \| Website$/);
   assert.match(built.text, /New message received through abdaal\.me/);
   assert.equal(built.html.includes("<script>"), false);
   assert.equal(built.html.includes(escapeHtml('<script>alert("xss")</script>')), true);
@@ -480,6 +486,9 @@ test("ContactService formats escaped HTML + plain-text Resend payloads, PKT time
       {
         name: "Test Visitor",
         email: "visitor@example.com",
+        whatsapp: "",
+        service: "other",
+        budget: "",
         organization: "",
         topic: "general",
         message: "Testing Resend acceptance ID extraction properly.",
@@ -507,6 +516,9 @@ test("ContactService formats escaped HTML + plain-text Resend payloads, PKT time
           {
             name: "Test Visitor",
             email: "visitor@example.com",
+            whatsapp: "",
+            service: "other",
+            budget: "",
             organization: "",
             topic: "general",
             message: "Testing Resend 403 rejection path properly.",

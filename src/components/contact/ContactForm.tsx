@@ -19,11 +19,22 @@ interface ReceiptState {
   receivedAt: string;
   receivedAtPkt?: string;
   deliveryStatus: "accepted_by_provider";
-  provider: "resend";
+  provider: "resend" | "appwrite";
   providerMessageId: string;
   notice: string;
   directEmail: string;
+  delivery?: { email: string; appwrite: string };
 }
+
+const SERVICE_OPTIONS = [
+  ["website", "Website"],
+  ["app", "App"],
+  ["ai-automation", "AI Automation"],
+  ["tuition", "Tuition"],
+  ["cv", "CV"],
+  ["video", "Video"],
+  ["other", "Other"],
+] as const;
 
 function generateIdempotencyKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -35,8 +46,11 @@ function generateIdempotencyKey(): string {
 export function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [service, setService] = useState("website");
+  const [budget, setBudget] = useState("");
   const [organization, setOrganization] = useState("");
-  const [topic, setTopic] = useState("collaboration");
+  const [topic, setTopic] = useState("general");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); // Honeypot
 
@@ -60,7 +74,13 @@ export function ContactForm() {
     if (name.trim().length < 2) {
       localErrors.push({ field: "name", message: "Name must be at least 2 characters." });
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!/^(03\d{9}|\+?\d{8,15})$/.test(whatsapp.trim().replace(/[\s()-]/g, ""))) {
+      localErrors.push({
+        field: "whatsapp",
+        message: "Enter your WhatsApp number, for example 03001234567.",
+      });
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       localErrors.push({ field: "email", message: "Enter a valid email address." });
     }
     if (message.trim().length < 15) {
@@ -88,7 +108,10 @@ export function ContactForm() {
         },
         body: JSON.stringify({
           name: name.trim(),
+          whatsapp: whatsapp.trim(),
           email: email.trim(),
+          service,
+          budget: budget.trim(),
           organization: organization.trim(),
           topic,
           message: message.trim(),
@@ -109,7 +132,7 @@ export function ContactForm() {
           return;
         }
         setBannerError(
-          body.detail ?? `Unable to send via email relay right now (HTTP ${response.status}). Please retry or email ${PROFILE.email} directly.`
+          body.detail ?? `Unable to send your message right now (HTTP ${response.status}). Please retry or email ${PROFILE.email} directly.`
         );
         setStatus("error");
         // Rotate key if conflict or bad request so user can retry cleanly
@@ -121,7 +144,7 @@ export function ContactForm() {
 
       if (body.deliveryStatus !== "accepted_by_provider" || !body.providerMessageId) {
         setBannerError(
-          `Email provider did not return an acceptance confirmation. Please retry or email ${PROFILE.email} directly.`
+          `We did not get a delivery confirmation. Please retry or email ${PROFILE.email} directly.`
         );
         setStatus("error");
         return;
@@ -133,8 +156,9 @@ export function ContactForm() {
         receivedAtPkt: body.receivedAtPkt,
         deliveryStatus: body.deliveryStatus,
         provider: body.provider ?? "resend",
+        delivery: body.delivery,
         providerMessageId: body.providerMessageId,
-        notice: body.notice ?? `Accepted by Resend for delivery to ${PROFILE.email}.`,
+        notice: body.notice ?? "Message received. I will reply soon.",
         directEmail: body.directEmail ?? PROFILE.email,
       });
       setStatus("success");
@@ -155,8 +179,11 @@ export function ContactForm() {
   const resetForAnother = () => {
     setName("");
     setEmail("");
+    setWhatsapp("");
+    setService("website");
+    setBudget("");
     setOrganization("");
-    setTopic("collaboration");
+    setTopic("general");
     setMessage("");
     setWebsite("");
     setFieldErrors([]);
@@ -186,10 +213,10 @@ export function ContactForm() {
                 color: "var(--accent)",
               }}
             >
-              Receipt · Accepted by {receipt.provider}
+              Receipt · Message received
             </span>
             <h3 className="mt-2 font-display text-2xl font-bold tracking-tight" style={{ color: "var(--ink)" }}>
-              Message Accepted by Email Relay
+              Thank you. Message received.
             </h3>
             <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
               {receipt.notice}
@@ -331,13 +358,12 @@ export function ContactForm() {
 
           <div>
             <label htmlFor="contact-email" className="block font-mono text-xs font-medium" style={{ color: "var(--ink)" }}>
-              Email Address <span style={{ color: "var(--accent)" }}>*</span>
+              Email <span style={{ color: "var(--ink-subtle)" }}>(Optional)</span>
             </label>
             <input
               id="contact-email"
               name="email"
               type="email"
-              required
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -356,6 +382,79 @@ export function ContactForm() {
               </p>
             )}
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="contact-whatsapp" className="block font-mono text-xs font-medium" style={{ color: "var(--ink)" }}>
+              WhatsApp Number <span style={{ color: "var(--accent)" }}>*</span>
+            </label>
+            <input
+              id="contact-whatsapp"
+              name="whatsapp"
+              type="tel"
+              required
+              autoComplete="tel"
+              inputMode="tel"
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value)}
+              placeholder="03001234567"
+              aria-invalid={Boolean(getFieldError("whatsapp"))}
+              className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors"
+              style={{
+                borderColor: getFieldError("whatsapp") ? "var(--status-danger)" : "var(--border-strong)",
+                backgroundColor: "var(--bg-recessed)",
+                color: "var(--ink)",
+              }}
+            />
+            {getFieldError("whatsapp") && (
+              <p className="mt-1.5 text-xs" style={{ color: "var(--status-danger)" }}>
+                {getFieldError("whatsapp")}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="contact-service" className="block font-mono text-xs font-medium" style={{ color: "var(--ink)" }}>
+              What do you need?
+            </label>
+            <select
+              id="contact-service"
+              name="service"
+              value={service}
+              onChange={(e) => setService(e.target.value)}
+              className="mt-2 min-h-[46px] w-full cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm outline-none"
+              style={{
+                borderColor: "var(--border-strong)",
+                backgroundColor: "var(--bg-recessed)",
+                color: "var(--ink)",
+              }}
+            >
+              {SERVICE_OPTIONS.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="contact-budget" className="block font-mono text-xs font-medium" style={{ color: "var(--ink)" }}>
+            Your Budget <span style={{ color: "var(--ink-subtle)" }}>(Optional)</span>
+          </label>
+          <input
+            id="contact-budget"
+            name="budget"
+            type="text"
+            value={budget}
+            onChange={(e) => setBudget(e.target.value)}
+            placeholder="For example: PKR 20,000"
+            className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors"
+            style={{
+              borderColor: "var(--border-strong)",
+              backgroundColor: "var(--bg-recessed)",
+              color: "var(--ink)",
+            }}
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -439,7 +538,7 @@ export function ContactForm() {
             maxLength={2000}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Share what you're working on, what challenge you want to explore, or how we might collaborate..."
+            placeholder="Tell me in easy words: what do you need, and by when?"
             aria-invalid={Boolean(getFieldError("message"))}
             className="mt-2 w-full rounded-xl border px-3.5 py-3 text-sm leading-relaxed outline-none transition-colors"
             style={{
@@ -459,12 +558,12 @@ export function ContactForm() {
           <ButtonInButton
             type="submit"
             disabled={status === "submitting"}
-            label={status === "submitting" ? "Validating & Sending..." : "Send via /api/v1/contact"}
+            label={status === "submitting" ? "Sending..." : "Send Message"}
             variant="primary"
             icon={<PaperPlaneTilt size={15} weight="regular" />}
           />
           <p className="font-mono text-[11px]" style={{ color: "var(--ink-subtle)" }}>
-            Protected by Zod strict parsing, Idempotency-Key &amp; rate limiting
+            Your number stays private. I reply on WhatsApp.
           </p>
         </div>
       </form>

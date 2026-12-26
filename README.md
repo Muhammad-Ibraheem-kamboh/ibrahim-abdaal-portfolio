@@ -56,6 +56,7 @@ npm run build
    - `RESEND_API_KEY=<your-resend-secret>`
    - `CONTACT_TO_EMAIL=alikamboh3543784@gmail.com`
    - `CONTACT_FROM_EMAIL=Portfolio <contact@abdaal.me>`
+   - `APPWRITE_API_KEY` (server-only; saves client leads and powers private `/admin`. Without it, email delivery still works and Appwrite saving reports `not_configured`.)
 3. Verify your sending domain in Resend (`SPF` + `DKIM` TXT records in DNS) so submissions deliver directly to Gmail without fake local fallback.
 
 ## License

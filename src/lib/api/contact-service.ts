@@ -2,6 +2,12 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { PROFILE } from "../../data/profile.ts";
 import { buildProblemBody, type ProblemDetails } from "./problem.ts";
+import {
+  normalizeWhatsApp,
+  resolveAppwriteConfig,
+  saveLeadToAppwrite,
+  type LeadSaveResult,
+} from "../appwrite.ts";
 
 export const MAX_CONTACT_BODY_BYTES = 16 * 1024;
 export const IDEMPOTENCY_KEY_REGEX = /^[A-Za-z0-9_.:-]{8,128}$/;
@@ -29,6 +35,34 @@ export const TOPIC_LABELS: Record<ContactTopic, string> = {
   general: "General Inquiry",
 };
 
+export const LeadServiceEnum = z.enum([
+  "website",
+  "app",
+  "ai-automation",
+  "tuition",
+  "cv",
+  "video",
+  "other",
+]);
+
+export type LeadService = z.infer<typeof LeadServiceEnum>;
+
+export const SERVICE_LABELS: Record<LeadService, string> = {
+  website: "Website",
+  app: "App",
+  "ai-automation": "AI Automation",
+  tuition: "Tuition",
+  cv: "CV",
+  video: "Video",
+  other: "Other",
+};
+
+/**
+ * Compatibility decision: email was required by the old API, WhatsApp/service
+ * are new. To avoid breaking existing API clients, WhatsApp and service are
+ * optional at the API layer (the public forms require WhatsApp), email may be
+ * empty, but at least one contact method (WhatsApp or email) is required.
+ */
 export const ContactPayloadSchema = z
   .object({
     name: z
@@ -38,11 +72,29 @@ export const ContactPayloadSchema = z
       .max(80, "Name must be 80 characters or fewer.")
       .regex(NO_CONTROL_CHARS_REGEX, "Name must not contain line breaks or control characters."),
     email: z
-      .string({ error: "Email address is required." })
+      .string()
       .trim()
-      .email("Enter a valid email address.")
       .max(120, "Email must be 120 characters or fewer.")
-      .regex(NO_CONTROL_CHARS_REGEX, "Email must not contain line breaks or control characters."),
+      .regex(NO_CONTROL_CHARS_REGEX, "Email must not contain line breaks or control characters.")
+      .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Enter a valid email address.")
+      .optional()
+      .default(""),
+    whatsapp: z
+      .string()
+      .trim()
+      .max(30, "WhatsApp number is too long.")
+      .regex(NO_CONTROL_CHARS_REGEX, "WhatsApp must not contain line breaks.")
+      .optional()
+      .default("")
+      .transform((v) => (v === "" ? "" : (normalizeWhatsApp(v) ?? v))),
+    service: LeadServiceEnum.optional().default("other"),
+    budget: z
+      .string()
+      .trim()
+      .max(60, "Budget must be 60 characters or fewer.")
+      .regex(NO_CONTROL_CHARS_REGEX, "Budget must not contain line breaks.")
+      .optional()
+      .default(""),
     organization: z
       .string()
       .trim()
@@ -58,7 +110,23 @@ export const ContactPayloadSchema = z
       .max(2000, "Message must be 2000 characters or fewer."),
     website: z.string().optional().default(""),
   })
-  .strict();
+  .strict()
+  .superRefine((payload, ctx) => {
+    if (payload.whatsapp && !normalizeWhatsApp(payload.whatsapp)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["whatsapp"],
+        message: "Enter a valid WhatsApp number, for example 03001234567 or +923001234567.",
+      });
+    }
+    if (!payload.whatsapp && !payload.email) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["whatsapp"],
+        message: "Please give your WhatsApp number or email so I can reply.",
+      });
+    }
+  });
 
 export type ValidContactPayload = z.infer<typeof ContactPayloadSchema>;
 
@@ -67,11 +135,16 @@ export interface ContactReceipt {
   receivedAt: string;
   receivedAtPkt: string;
   deliveryStatus: "accepted_by_provider";
-  provider: "resend";
+  provider: "resend" | "appwrite";
   providerMessageId: string;
   notice: string;
   directEmail: string;
   topic: ContactTopic;
+  service: LeadService;
+  delivery: {
+    email: "sent" | "not_configured" | "failed";
+    appwrite: "saved" | "not_configured" | "failed";
+  };
 }
 
 export interface ContactRateLimitConfig {
@@ -95,6 +168,8 @@ interface IdempotencyRecord {
 export interface EmailSendResult {
   providerMessageId: string;
 }
+
+export type LeadSaver = (payload: ValidContactPayload, rowId: string) => Promise<LeadSaveResult>;
 
 export type EmailSender = (
   payload: ValidContactPayload,
@@ -150,14 +225,18 @@ export function buildResendEmailPayload(
   }
 ) {
   const topicLabel = TOPIC_LABELS[payload.topic];
+  const serviceLabel = SERVICE_LABELS[payload.service];
   const orgDisplay = payload.organization || "Not provided";
-  const subject = `New Portfolio Inquiry | ${payload.name} | ${topicLabel}`;
+  const subject = `New Portfolio Inquiry | ${payload.name} | ${serviceLabel}`;
 
   const text = [
     "New message received through abdaal.me",
     "",
     `Name: ${payload.name}`,
-    `Email: ${payload.email}`,
+    `WhatsApp: ${payload.whatsapp || "Not provided"}`,
+    `Email: ${payload.email || "Not provided"}`,
+    `Service: ${serviceLabel}`,
+    `Budget: ${payload.budget || "Not provided"}`,
     `Organization: ${orgDisplay}`,
     `Topic: ${topicLabel}`,
     `Date and Time: ${meta.formattedPkt}`,
@@ -168,15 +247,20 @@ export function buildResendEmailPayload(
   ].join("\n");
 
   const safeName = escapeHtml(payload.name);
-  const safeEmail = escapeHtml(payload.email);
+  const safeEmail = escapeHtml(payload.email || "Not provided");
+  const safeWhatsApp = escapeHtml(payload.whatsapp || "Not provided");
+  const safeService = escapeHtml(serviceLabel);
+  const safeBudget = escapeHtml(payload.budget || "Not provided");
   const safeOrg = escapeHtml(orgDisplay);
   const safeTopic = escapeHtml(topicLabel);
   const safeDate = escapeHtml(meta.formattedPkt);
   const safeRef = escapeHtml(receiptId);
   const safeMessage = escapeHtml(payload.message);
-  const replyHref = `mailto:${encodeURIComponent(payload.email)}?subject=${encodeURIComponent(
-    `Re: ${subject}`
-  )}`;
+  const replyHref = payload.email
+    ? `mailto:${encodeURIComponent(payload.email)}?subject=${encodeURIComponent(`Re: ${subject}`)}`
+    : payload.whatsapp
+      ? `https://wa.me/${payload.whatsapp.replace(/\D/g, "")}`
+      : "#";
 
   const html = `<!doctype html>
 <html lang="en">
@@ -209,6 +293,14 @@ export function buildResendEmailPayload(
               <td style="padding:8px 0;border-top:1px solid #ecebe3;">
                 <a href="mailto:${safeEmail}" style="color:#3f6212;text-decoration:none;font-weight:600;">${safeEmail}</a>
               </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0;width:130px;color:#5c5e52;font-weight:600;vertical-align:top;border-top:1px solid #ecebe3;">WhatsApp</td>
+              <td style="padding:8px 0;border-top:1px solid #ecebe3;color:#14160e;font-weight:600;">${safeWhatsApp}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0;width:130px;color:#5c5e52;font-weight:600;vertical-align:top;border-top:1px solid #ecebe3;">Service / Budget</td>
+              <td style="padding:8px 0;border-top:1px solid #ecebe3;color:#14160e;">${safeService} · ${safeBudget}</td>
             </tr>
             <tr>
               <td style="padding:8px 0;width:130px;color:#5c5e52;font-weight:600;vertical-align:top;border-top:1px solid #ecebe3;">Organization</td>
@@ -252,7 +344,7 @@ export function buildResendEmailPayload(
   return {
     from: meta.fromEmail,
     to: [meta.toEmail],
-    reply_to: payload.email,
+    ...(payload.email ? { reply_to: payload.email } : {}),
     subject,
     text,
     html,
@@ -312,11 +404,14 @@ export class ContactService {
   private readonly idempotencyStore = new Map<string, IdempotencyRecord>();
   private readonly now: () => number;
   private readonly emailSender?: EmailSender;
+  private readonly leadSaver?: LeadSaver | null;
 
   constructor(options?: {
     rateLimit?: Partial<ContactRateLimitConfig>;
     now?: () => number;
     emailSender?: EmailSender;
+    /** undefined = use Appwrite env config; null = disabled (tests). */
+    leadSaver?: LeadSaver | null;
   }) {
     this.rateLimit = {
       windowMs: options?.rateLimit?.windowMs ?? 15 * 60 * 1000,
@@ -324,6 +419,10 @@ export class ContactService {
     };
     this.now = options?.now ?? (() => Date.now());
     this.emailSender = options?.emailSender;
+    // Injected email sender (tests) disables env Appwrite unless a saver is
+    // explicitly injected, so unit tests never touch the real database.
+    this.leadSaver =
+      options?.leadSaver !== undefined ? options.leadSaver : options?.emailSender ? null : undefined;
   }
 
   private pruneRateWindow(ip: string, currentMs: number): number[] {
@@ -364,6 +463,9 @@ export class ContactService {
     const normalized = JSON.stringify({
       name: payload.name,
       email: payload.email.toLowerCase(),
+      whatsapp: payload.whatsapp,
+      service: payload.service,
+      budget: payload.budget,
       organization: payload.organization,
       topic: payload.topic,
       message: payload.message,
@@ -517,9 +619,14 @@ export class ContactService {
       }
     }
 
-    // 8. Verify real email relay configuration before pretending any delivery succeeded
+    // 8. At least one real delivery path must be configured: Resend email
+    // and/or Appwrite lead storage. Never fake success.
     const config = resolveContactConfig();
-    if (!this.emailSender && !config.resendApiKey) {
+    const appwriteConfig = resolveAppwriteConfig();
+    const emailConfigured = Boolean(this.emailSender || config.resendApiKey);
+    const appwriteConfigured =
+      this.leadSaver !== null && Boolean(this.leadSaver || appwriteConfig.apiKey);
+    if (!emailConfigured && !appwriteConfigured) {
       return {
         status: 503,
         headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
@@ -527,7 +634,7 @@ export class ContactService {
           type: "https://abdaal.me/problems/email-service-not-configured",
           title: "Service Unavailable",
           status: 503,
-          detail: `Automated email relay is not configured on this deployment yet. Your message was NOT sent — please email ${config.toEmail} directly.`,
+          detail: `Message delivery is not configured on this deployment yet. Your message was NOT sent — please email ${config.toEmail} directly.`,
           instance,
         }),
       };
@@ -562,7 +669,7 @@ export class ContactService {
       };
     }
 
-    // Reserve slot before dispatching upstream email; roll back if upstream rejects/fails
+    // Reserve slot before dispatching; roll back only if every path fails.
     recent.push(currentMs);
     this.ipTimestamps.set(input.clientIp, recent);
 
@@ -570,35 +677,48 @@ export class ContactService {
     const receivedAt = new Date(currentMs).toISOString();
     const formattedPkt = formatPakistanDateTime(currentMs);
 
-    let sendResult: EmailSendResult;
-    try {
-      if (this.emailSender) {
-        sendResult = await this.emailSender(payload, receiptId, {
-          formattedPkt,
-          fromEmail: config.fromEmail,
-          toEmail: config.toEmail,
-        });
-      } else {
-        sendResult = await sendViaResend(
-          {
-            apiKey: config.resendApiKey as string,
-            fromEmail: config.fromEmail,
-            toEmail: config.toEmail,
-          },
-          payload,
-          receiptId,
-          formattedPkt
-        );
-      }
-    } catch {
-      // Do not consume rate-limit quota on upstream email relay errors
+    const emailPromise: Promise<{ status: "sent"; providerMessageId: string } | { status: "not_configured" | "failed" }> =
+      !emailConfigured
+        ? Promise.resolve({ status: "not_configured" as const })
+        : (async () => {
+            try {
+              const result = this.emailSender
+                ? await this.emailSender(payload, receiptId, {
+                    formattedPkt,
+                    fromEmail: config.fromEmail,
+                    toEmail: config.toEmail,
+                  })
+                : await sendViaResend(
+                    {
+                      apiKey: config.resendApiKey as string,
+                      fromEmail: config.fromEmail,
+                      toEmail: config.toEmail,
+                    },
+                    payload,
+                    receiptId,
+                    formattedPkt
+                  );
+              return { status: "sent" as const, providerMessageId: result.providerMessageId };
+            } catch {
+              return { status: "failed" as const };
+            }
+          })();
+
+    const appwritePromise: Promise<LeadSaveResult> = !appwriteConfigured
+      ? Promise.resolve({ status: "not_configured" as const })
+      : this.leadSaver
+        ? this.leadSaver(payload, receiptId).catch(() => ({ status: "failed" as const }))
+        : saveLeadToAppwrite(payload, receiptId, appwriteConfig);
+
+    const [emailResult, appwriteResult] = await Promise.all([emailPromise, appwritePromise]);
+
+    if (emailResult.status !== "sent" && appwriteResult.status !== "saved") {
       recent.pop();
       if (recent.length === 0) {
         this.ipTimestamps.delete(input.clientIp);
       } else {
         this.ipTimestamps.set(input.clientIp, recent);
       }
-
       return {
         status: 502,
         headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
@@ -606,7 +726,7 @@ export class ContactService {
           type: "https://abdaal.me/problems/upstream-delivery-failed",
           title: "Bad Gateway",
           status: 502,
-          detail: `Email provider could not accept your message right now. Please retry or email ${config.toEmail} directly.`,
+          detail: `Your message could not be delivered right now. Please retry or email ${config.toEmail} directly.`,
           instance,
         }),
       };
@@ -620,11 +740,26 @@ export class ContactService {
       receivedAt,
       receivedAtPkt: formattedPkt,
       deliveryStatus: "accepted_by_provider",
-      provider: "resend",
-      providerMessageId: sendResult.providerMessageId,
-      notice: `Accepted by Resend for delivery to ${config.toEmail}. Final inbox delivery is handled by the email provider.`,
+      provider: emailResult.status === "sent" ? "resend" : "appwrite",
+      providerMessageId:
+        emailResult.status === "sent"
+          ? emailResult.providerMessageId
+          : appwriteResult.status === "saved"
+            ? appwriteResult.rowId
+            : receiptId,
+      notice:
+        emailResult.status === "sent" && appwriteResult.status === "saved"
+          ? `Message received. It was saved safely and emailed to ${config.toEmail}.`
+          : emailResult.status === "sent"
+            ? `Accepted by Resend for delivery to ${config.toEmail}. Final inbox delivery is handled by the email provider.`
+            : "Message received and saved safely. I will reply on WhatsApp or email.",
       directEmail: config.toEmail,
       topic: payload.topic,
+      service: payload.service,
+      delivery: {
+        email: emailResult.status,
+        appwrite: appwriteResult.status,
+      },
     };
 
     if (scopedIdempotencyKey) {

@@ -200,7 +200,10 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
   // Contact form state wired to /api/v1/contact
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
-  const [messageTopic, setMessageTopic] = useState("collaboration");
+  const [senderWhatsapp, setSenderWhatsapp] = useState("");
+  const [serviceNeeded, setServiceNeeded] = useState("website");
+  const [budget, setBudget] = useState("");
+  const [messageTopic] = useState("general");
   const [messageBody, setMessageBody] = useState("");
   const [websiteTrap, setWebsiteTrap] = useState("");
   const [sending, setSending] = useState(false);
@@ -472,8 +475,8 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
     const cleanMsg =
       messageBody.trim() || "Hi Abdaal, I came across your portfolio and would love to connect.";
     return {
-      subject: `[Portfolio · ${messageTopic}] — ${cleanName}`,
-      text: `Hi Abdaal,\n\n${cleanMsg}\n\nFrom: ${cleanName}${cleanEmail ? ` (${cleanEmail})` : ""}`,
+      subject: `[Portfolio · ${serviceNeeded}] — ${cleanName}`,
+      text: `Hi Abdaal,\n\n${cleanMsg}\n\nService: ${serviceNeeded}${budget.trim() ? `\nBudget: ${budget.trim()}` : ""}\nFrom: ${cleanName}${senderWhatsapp.trim() ? ` (WhatsApp: ${senderWhatsapp.trim()})` : ""}${cleanEmail ? ` (${cleanEmail})` : ""}`,
     };
   };
 
@@ -489,8 +492,12 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
       setFormStatus({ msg: "Please enter at least 2 characters for your name.", tone: "error" });
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setFormStatus({ msg: "Please enter a valid email address.", tone: "error" });
+    if (!/^(03\d{9}|\+?\d{8,15})$/.test(senderWhatsapp.trim().replace(/[\s()-]/g, ""))) {
+      setFormStatus({ msg: "Please enter your WhatsApp number, for example 03001234567.", tone: "error" });
+      return;
+    }
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setFormStatus({ msg: "Please enter a valid email address, or leave email empty.", tone: "error" });
       return;
     }
     if (trimmedMessage.length < 15) {
@@ -502,7 +509,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
     }
 
     setSending(true);
-    setFormStatus({ msg: "Validating & dispatching via email relay...", tone: "pending" });
+    setFormStatus({ msg: "Sending your message...", tone: "pending" });
 
     try {
       const response = await fetch("/api/v1/contact", {
@@ -513,7 +520,10 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
         },
         body: JSON.stringify({
           name: trimmedName,
+          whatsapp: senderWhatsapp.trim(),
           email: trimmedEmail,
+          service: serviceNeeded,
+          budget: budget.trim(),
           organization: "",
           topic: messageTopic,
           message: trimmedMessage,
@@ -541,7 +551,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
         setFormStatus({
           msg:
             body.detail ??
-            `Message could not be sent via email relay (HTTP ${response.status}). Copy your draft or email ${PROFILE.email} directly.`,
+            `Message could not be sent (HTTP ${response.status}). Copy your draft or email ${PROFILE.email} directly.`,
           tone: "error",
         });
         return;
@@ -549,19 +559,21 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
 
       if (body.deliveryStatus !== "accepted_by_provider" || !body.providerMessageId) {
         setFormStatus({
-          msg: `Email relay did not return a provider acceptance ID. Your message is preserved below — retry or email ${PROFILE.email}.`,
+          msg: `We did not get a delivery confirmation. Your message is preserved below — retry or email ${PROFILE.email}.`,
           tone: "error",
         });
         return;
       }
 
       setFormStatus({
-        msg: `Accepted by email relay (Resend) for delivery to ${PROFILE.email}. Ref: ${body.id ?? "ok"} · Provider ID: ${body.providerMessageId}`,
+        msg: body.notice ?? `Message received. Ref: ${body.id ?? "ok"}`,
         tone: "success",
       });
-      showToast("Accepted by email relay!");
+      showToast("Message received!");
       setSenderName("");
       setSenderEmail("");
+      setSenderWhatsapp("");
+      setBudget("");
       setMessageBody("");
       idempotencyKeyRef.current = generateIdempotencyKey();
     } catch {
@@ -1292,7 +1304,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
               <div className="spotlight-card rounded-xl border border-line bg-panel p-5 sm:p-6">
                 <h3 className="text-base font-bold text-ink">Quick Message Composer</h3>
                 <p className="mt-1 text-xs text-muted">
-                  Send a message directly via our validated API, or copy your formatted draft to clipboard.
+                  Tell me what you need. I reply on WhatsApp. Your number stays private.
                 </p>
 
                 <form id="contactForm" onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
@@ -1331,13 +1343,12 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                     </div>
                     <div>
                       <label htmlFor="senderEmail" className="block text-xs font-medium text-ink mb-1.5">
-                        Your Email
+                        Email (Optional)
                       </label>
                       <input
                         id="senderEmail"
                         name="email"
                         type="email"
-                        required
                         value={senderEmail}
                         onChange={(e) => setSenderEmail(e.target.value)}
                         placeholder="you@example.com"
@@ -1346,23 +1357,59 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label htmlFor="senderWhatsapp" className="block text-xs font-medium text-ink mb-1.5">
+                        WhatsApp Number *
+                      </label>
+                      <input
+                        id="senderWhatsapp"
+                        name="whatsapp"
+                        type="tel"
+                        required
+                        inputMode="tel"
+                        autoComplete="tel"
+                        value={senderWhatsapp}
+                        onChange={(e) => setSenderWhatsapp(e.target.value)}
+                        placeholder="03001234567"
+                        className="w-full h-10 px-3 rounded border border-line bg-bg text-sm text-ink placeholder-[#6a6b63] focus:outline-none focus:border-accent"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="serviceNeeded" className="block text-xs font-medium text-ink mb-1.5">
+                        What do you need?
+                      </label>
+                      <select
+                        id="serviceNeeded"
+                        name="service"
+                        value={serviceNeeded}
+                        onChange={(e) => setServiceNeeded(e.target.value)}
+                        className="w-full h-10 px-3 rounded border border-line bg-bg text-sm text-ink focus:outline-none focus:border-accent cursor-pointer"
+                      >
+                        <option value="website">Website</option>
+                        <option value="app">App</option>
+                        <option value="ai-automation">AI Automation</option>
+                        <option value="tuition">Tuition</option>
+                        <option value="cv">CV</option>
+                        <option value="video">Video</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+
                   <div>
-                    <label htmlFor="messageTopic" className="block text-xs font-medium text-ink mb-1.5">
-                      Topic
+                    <label htmlFor="budget" className="block text-xs font-medium text-ink mb-1.5">
+                      Your Budget (Optional)
                     </label>
-                    <select
-                      id="messageTopic"
-                      name="topic"
-                      value={messageTopic}
-                      onChange={(e) => setMessageTopic(e.target.value)}
-                      className="w-full h-10 px-3 rounded border border-line bg-bg text-sm text-ink focus:outline-none focus:border-accent cursor-pointer"
-                    >
-                      <option value="collaboration">Project Build / Freelance</option>
-                      <option value="internship">Internship Opportunity</option>
-                      <option value="techforall">TechForAll Partnership</option>
-                      <option value="architecture">Architecture &amp; Security Chat</option>
-                      <option value="general">General Inquiry</option>
-                    </select>
+                    <input
+                      id="budget"
+                      name="budget"
+                      type="text"
+                      value={budget}
+                      onChange={(e) => setBudget(e.target.value)}
+                      placeholder="For example: PKR 20,000"
+                      className="w-full h-10 px-3 rounded border border-line bg-bg text-sm text-ink placeholder-[#6a6b63] focus:outline-none focus:border-accent"
+                    />
                   </div>
 
                   <div>
