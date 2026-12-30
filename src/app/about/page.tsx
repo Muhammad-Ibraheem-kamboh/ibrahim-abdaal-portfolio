@@ -33,7 +33,7 @@ export default function AboutPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <Reveal>
+              <Reveal immediate>
                 <span
                   className="inline-block rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em]"
                   style={{
@@ -71,7 +71,7 @@ export default function AboutPage() {
             </div>
 
             <div className="lg:col-span-5">
-              <Reveal delay={0.1}>
+              <Reveal immediate delay={0.1}>
                 <DoubleBezel innerClassName="p-5 sm:p-7">
                   <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: "var(--border)" }}>
                     <div className="flex items-center gap-3">
