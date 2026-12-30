@@ -97,14 +97,14 @@ export function FloatingActions() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="pointer-events-auto inline-flex min-h-[48px] items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold shadow-lg transition-transform hover:-translate-y-0.5 active:scale-95 sm:px-5 sm:text-sm"
+        title="Order or Chat on WhatsApp"
+        className="pointer-events-auto inline-flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition-transform hover:-translate-y-0.5 active:scale-95"
         style={{
           backgroundColor: "var(--accent)",
           color: "var(--accent-ink)",
         }}
       >
-        <WhatsappLogo size={20} weight="fill" aria-hidden="true" />
-        <span className="hidden sm:inline">WhatsApp</span>
+        <WhatsappLogo size={22} weight="fill" aria-hidden="true" />
       </a>
     </div>
   );

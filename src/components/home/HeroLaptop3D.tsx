@@ -5,7 +5,7 @@ import { Code, Cpu, GraduationCap, ShieldCheck } from "@phosphor-icons/react";
 
 export function HeroLaptop3D() {
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 6, ry: -10 });
+  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 5, ry: -8 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -15,13 +15,13 @@ export function HeroLaptop3D() {
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     setTilt({
-      rx: Math.max(-8, Math.min(14, 6 - ny * 14)),
-      ry: Math.max(-18, Math.min(8, -10 + nx * 18)),
+      rx: Math.max(-6, Math.min(12, 5 - ny * 12)),
+      ry: Math.max(-16, Math.min(8, -8 + nx * 16)),
     });
   };
 
   const handleMouseLeave = () => {
-    setTilt({ rx: 6, ry: -10 });
+    setTilt({ rx: 5, ry: -8 });
   };
 
   return (
@@ -30,7 +30,7 @@ export function HeroLaptop3D() {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       aria-label="Interactive 3D developer laptop illustration showing authentic builds"
-      className="relative mx-auto w-full max-w-[440px] select-none py-3 sm:py-4 lg:max-w-none"
+      className="relative mx-auto w-full max-w-[440px] select-none px-1 py-6 sm:px-3 sm:py-10 lg:max-w-none"
       style={{ perspective: "1200px" }}
     >
       {/* Ambient Depth Halo */}
@@ -43,10 +43,10 @@ export function HeroLaptop3D() {
         }}
       />
 
-      {/* Floating Capability Chip 1 (Top Left, sm+) */}
+      {/* Floating Capability Chip 1 (Safely positioned above left bezel corner) */}
       <div
         aria-hidden="true"
-        className="hero-float-chip pointer-events-none absolute -left-2 top-3 z-20 hidden items-center gap-2 rounded-xl border px-3 py-2 shadow-lg backdrop-blur-md sm:inline-flex"
+        className="hero-float-chip pointer-events-none absolute left-0 top-0 z-20 hidden items-center gap-2 rounded-xl border px-3 py-1.5 shadow-lg backdrop-blur-md sm:inline-flex"
         style={{
           borderColor: "var(--border-strong)",
           backgroundColor: "var(--glass-bg)",
@@ -54,10 +54,10 @@ export function HeroLaptop3D() {
         }}
       >
         <span
-          className="flex h-7 w-7 items-center justify-center rounded-lg"
+          className="flex h-6 w-6 items-center justify-center rounded-lg"
           style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent)" }}
         >
-          <Code size={15} weight="bold" />
+          <Code size={14} weight="bold" />
         </span>
         <div className="leading-tight">
           <div className="text-[11px] font-bold" style={{ color: "var(--ink)" }}>
@@ -69,10 +69,10 @@ export function HeroLaptop3D() {
         </div>
       </div>
 
-      {/* Floating Capability Chip 2 (Top Right, sm+) */}
+      {/* Floating Capability Chip 2 (Safely positioned above right bezel corner) */}
       <div
         aria-hidden="true"
-        className="hero-float-chip pointer-events-none absolute -right-1 top-8 z-20 hidden items-center gap-2 rounded-xl border px-3 py-2 shadow-lg backdrop-blur-md sm:inline-flex"
+        className="hero-float-chip pointer-events-none absolute right-0 top-1 z-20 hidden items-center gap-2 rounded-xl border px-3 py-1.5 shadow-lg backdrop-blur-md sm:inline-flex"
         style={{
           borderColor: "var(--border-strong)",
           backgroundColor: "var(--glass-bg)",
@@ -80,10 +80,10 @@ export function HeroLaptop3D() {
         }}
       >
         <span
-          className="flex h-7 w-7 items-center justify-center rounded-lg"
+          className="flex h-6 w-6 items-center justify-center rounded-lg"
           style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent)" }}
         >
-          <Cpu size={15} weight="bold" />
+          <Cpu size={14} weight="bold" />
         </span>
         <div className="leading-tight">
           <div className="text-[11px] font-bold" style={{ color: "var(--ink)" }}>
@@ -97,7 +97,7 @@ export function HeroLaptop3D() {
 
       {/* 3D Floating Laptop Assembly */}
       <div
-        className="hero-laptop-float relative mx-auto w-[92%] max-w-[390px] transition-transform duration-300 ease-out"
+        className="hero-laptop-float relative mx-auto w-full max-w-[390px] transition-transform duration-300 ease-out sm:mt-4"
         style={{
           transformStyle: "preserve-3d",
           transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
@@ -118,7 +118,7 @@ export function HeroLaptop3D() {
             <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
           </div>
 
-          {/* Crisp Code & Studio Display */}
+          {/* Crisp Code & Studio Display (Clean short lines so nothing clips on 320px/375px) */}
           <div
             className="rounded-lg border p-3 sm:p-3.5"
             style={{
@@ -128,44 +128,37 @@ export function HeroLaptop3D() {
             }}
           >
             {/* Window Titlebar */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-2">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+              <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
                 <span className="h-2 w-2 rounded-full bg-[#f87171]/80" />
                 <span className="h-2 w-2 rounded-full bg-[#fbbf24]/80" />
                 <span className="h-2 w-2 rounded-full bg-[#c8f169]/85" />
               </div>
-              <span className="font-mono text-[10px] text-[#aaa99f]">studio.config.ts · abdaal.me</span>
+              <span className="truncate font-mono text-[10px] text-[#aaa99f]">studio.ts · abdaal.me</span>
             </div>
 
-            {/* Authentic Code Lines (Zero Fake Metrics) */}
-            <pre className="mt-2.5 overflow-hidden font-mono text-[10.5px] leading-relaxed text-[#d4d3c9] sm:text-[11px]">
+            <pre className="mt-2.5 whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-[#d4d3c9] sm:text-[11px]">
               <code>
                 <span className="text-[#8b9cf5]">const</span>{" "}
                 <span className="text-[#f1f0e9]">abdaal</span> = {"{\n"}
-                {"  "}role:{" "}
-                <span className="text-[#c8f169]">&quot;BS Math @ IBA · Builder&quot;</span>,{"\n"}
-                {"  "}builds: [
-                <span className="text-[#c8f169]">&quot;TechForAll&quot;</span>,{" "}
-                <span className="text-[#c8f169]">&quot;MindPulse&quot;</span>,{" "}
-                <span className="text-[#c8f169]">&quot;Khabar&quot;</span>],{"\n"}
-                {"  "}services: [
-                <span className="text-[#f1f0e9]">&quot;Web&quot;</span>,{" "}
+                {"  "}role: <span className="text-[#c8f169]">&quot;BS Math @ IBA&quot;</span>,{"\n"}
+                {"  "}builds: [<span className="text-[#c8f169]">&quot;TechForAll&quot;</span>,{" "}
+                <span className="text-[#c8f169]">&quot;MindPulse&quot;</span>],{"\n"}
+                {"  "}focus: [<span className="text-[#f1f0e9]">&quot;Web&quot;</span>,{" "}
                 <span className="text-[#f1f0e9]">&quot;Apps&quot;</span>,{" "}
-                <span className="text-[#f1f0e9]">&quot;AI&quot;</span>,{" "}
-                <span className="text-[#f1f0e9]">&quot;Tuition&quot;</span>],{"\n"}
-                {"  "}workflow:{" "}
-                <span className="text-[#c8f169]">&quot;Understand first → build real&quot;</span>
+                <span className="text-[#f1f0e9]">&quot;AI&quot;</span>],{"\n"}
+                {"  "}rule: <span className="text-[#c8f169]">&quot;Build real tools&quot;</span>
                 {"\n};"}
               </code>
             </pre>
 
             {/* Bottom Terminal Bar */}
-            <div className="mt-3 flex items-center justify-between rounded-md border border-white/10 bg-black/30 px-2.5 py-1.5 font-mono text-[10px]">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-white/10 bg-black/30 px-2.5 py-1.5 font-mono text-[10px]">
               <span className="inline-flex items-center gap-1.5 text-[#c8f169]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#c8f169] live-pulse-dot" />
-                Live · Karachi, PK
+                <span className="live-pulse-dot h-1.5 w-1.5 rounded-full bg-[#c8f169]" />
+                Karachi, PK
               </span>
-              <span className="text-[#aaa99f]">Open for projects</span>
+              <span className="text-[#aaa99f]">Available for projects</span>
             </div>
           </div>
         </div>
@@ -173,7 +166,7 @@ export function HeroLaptop3D() {
         {/* Laptop Keyboard Deck & Hinge */}
         <div
           aria-hidden="true"
-          className="relative mx-auto h-3 w-[106%] -ml-[3%] rounded-b-xl border-x border-b shadow-xl sm:h-3.5"
+          className="relative -ml-[3%] h-3 w-[106%] rounded-b-xl border-x border-b shadow-xl sm:h-3.5"
           style={{
             borderColor: "var(--border-strong)",
             background:
@@ -191,10 +184,10 @@ export function HeroLaptop3D() {
         />
       </div>
 
-      {/* Floating Bottom-Left Card (sm+) */}
+      {/* Floating Bottom-Left Card (Safely positioned below left edge of hinge on sm+) */}
       <div
         aria-hidden="true"
-        className="hero-float-chip pointer-events-none absolute bottom-4 left-0 z-20 hidden items-center gap-2 rounded-xl border px-3 py-2 shadow-lg backdrop-blur-md sm:inline-flex"
+        className="hero-float-chip pointer-events-none absolute bottom-1 left-2 z-20 hidden items-center gap-2 rounded-xl border px-3 py-1.5 shadow-lg backdrop-blur-md sm:inline-flex"
         style={{
           borderColor: "var(--border-strong)",
           backgroundColor: "var(--glass-bg)",
@@ -202,10 +195,10 @@ export function HeroLaptop3D() {
         }}
       >
         <span
-          className="flex h-7 w-7 items-center justify-center rounded-lg"
+          className="flex h-6 w-6 items-center justify-center rounded-lg"
           style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent)" }}
         >
-          <GraduationCap size={15} weight="bold" />
+          <GraduationCap size={14} weight="bold" />
         </span>
         <div className="leading-tight">
           <div className="text-[11px] font-bold" style={{ color: "var(--ink)" }}>
@@ -217,8 +210,8 @@ export function HeroLaptop3D() {
         </div>
       </div>
 
-      {/* Mobile Compact Capability Pills (Below 640px only so nothing clips) */}
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-2 sm:hidden" aria-hidden="true">
+      {/* Mobile Compact Capability Pills */}
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:hidden" aria-hidden="true">
         <span
           className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px]"
           style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)", color: "var(--ink-muted)" }}

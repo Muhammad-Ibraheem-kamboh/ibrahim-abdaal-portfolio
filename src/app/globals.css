@@ -104,7 +104,6 @@ body {
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 220ms ease, color 220ms ease;
 }
 
 /* Scroll Progress Bar (pinned to top viewport edge cleanly above floating pill header) */
