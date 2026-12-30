@@ -385,7 +385,7 @@ export const PROJECTS: ProjectItem[] = [
     techStack: ["HTML5", "Tailwind CSS (CDN)", "Vanilla JavaScript", "Single-File Architecture"],
     techIcons: ["/icons/tech/html5.svg", "/icons/tech/javascript.svg"],
     summary:
-      "Built for Akhuwat College Kasur and demonstrated publicly at Lahore Science Mela 2025. Engineered intentionally as a zero-build, single-file HTML/Tailwind/vanilla JavaScript portal so any teacher or lab computer could open and demonstrate it reliably offline—and later evolved into the full-stack Akhuwat College Kasur CMS.",
+      "Built for Akhuwat College Kasur and demonstrated publicly at Lahore Science Mela 2025. Engineered intentionally as a zero-build, single-file HTML/Tailwind/vanilla JavaScript portal so any teacher or lab computer could open and demonstrate it reliably offline—and later evolved into the Akhuwat College Kasur CMS web app.",
     problem:
       "College coordinators and students needed an approachable academic overview prototype that worked instantly in school computer labs without heavy Node toolchains or cloud infrastructure.",
     architectureSummary:
@@ -405,7 +405,7 @@ export const PROJECTS: ProjectItem[] = [
     verifiedHighlights: [
       "Exhibited live to educators and visitors at Lahore Science Mela 2025.",
       "Zero-build single-file HTML/Tailwind/Vanilla JS architecture for offline lab reliability.",
-      "Superseded by the live full-stack Akhuwat College Kasur CMS deployment on Vercel.",
+      "Superseded by the live Akhuwat College Kasur CMS web deployment on Vercel.",
     ],
   },
   {
@@ -509,11 +509,11 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     slug: "akhuwat-college-kasur-cms",
-    title: "Akhuwat College Kasur CMS — Full-Stack Residential College ERP",
+    title: "Akhuwat College Kasur CMS — College Management Web App",
     shortTitle: "Akhuwat College CMS",
     subtitle: "TypeScript, React 19, Vite, Express & Drizzle/PostgreSQL campus operations platform",
     category: "web",
-    categoryLabel: "Full-Stack College CMS",
+    categoryLabel: "College Web App",
     portfolioCategories: ["web-portals", "ai-campus"],
     tier: "supporting",
     year: "2026",
@@ -535,13 +535,13 @@ export const PROJECTS: ProjectItem[] = [
     ],
     techIcons: ["/icons/tech/typescript.svg", "/icons/tech/react-light.svg", "/icons/tech/tailwindcss.svg"],
     summary:
-      "Full-stack evolution of the college management concept engineered for residential administration — uniting student dossiers, examination analytics, faculty workloads, boarding house records, and institutional workflows into one typed React + Express platform.",
+      "Web application evolution of the college management concept engineered for residential administration — uniting student dossiers, examination analytics, faculty workloads, boarding house records, and institutional workflows into one typed React + Express platform.",
     problem:
       "Residential campuses juggle admissions dossiers, exam analytics, faculty scheduling, and hostel house assignments across disconnected spreadsheets.",
     architectureSummary:
       "Built on React 19 + Tailwind CSS v4 frontend with Express, PostgreSQL + Drizzle ORM persistence, Firebase integration, Recharts analytics, Excel export (`xlsx`), and Gemini AI workflows (`@google/genai`).",
     aiWorkflowNote:
-      "Iterated from the single-file LSM 2025 HTML prototype into a typed full-stack application verified by `tsc --noEmit` and deployed publicly on Vercel.",
+      "Iterated from the single-file LSM 2025 HTML prototype into a typed web application verified by `tsc --noEmit` and deployed publicly on Vercel.",
     securityAndHonestyNotes: [
       "Verified live deployment at `cms-akhuwat-college-kasur.vercel.app`; source repository is maintained privately for institutional security.",
       "Distinct from the earlier `academic-management-system` single-file HTML prototype exhibited at Lahore Science Mela 2025.",
@@ -555,7 +555,7 @@ export const PROJECTS: ProjectItem[] = [
     verifiedHighlights: [
       "Live web deployment active at `cms-akhuwat-college-kasur.vercel.app`.",
       "Includes Student Information System, exam analytics (Recharts), XLSX exports, and Tailwind CSS v4 UI.",
-      "Follows through cleanly from the 2025 Lahore Science Mela HTML prototype to full-stack PostgreSQL architecture.",
+      "Follows through cleanly from the 2025 Lahore Science Mela HTML prototype to a PostgreSQL-backed web architecture.",
     ],
   },
 ];

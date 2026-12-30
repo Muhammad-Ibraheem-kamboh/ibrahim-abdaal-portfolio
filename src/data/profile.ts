@@ -40,6 +40,8 @@ export const PROFILE = {
   base: "Karachi, Pakistan",
   email: "alikamboh3543784@gmail.com",
   ibaEmail: "m.ibraheem.36930@khi.iba.edu.pk",
+  whatsappNumber: "+92 324 3543784",
+  whatsappDigits: "923243543784",
   githubUrl: "https://github.com/Muhammad-Ibraheem-kamboh",
   githubHandle: "Muhammad-Ibraheem-kamboh",
   linkedinUrl: "https://www.linkedin.com/in/muhammad-ibraheem-cs/",
@@ -54,7 +56,7 @@ export const PROFILE = {
     },
     builder: {
       label: "<builder>",
-      headline: "Full-stack apps & offline-first systems shipped with precision.",
+      headline: "Web, mobile & offline-first apps built with precision.",
       detail:
         "Architecting mobile, desktop, and web applications through structured problem decomposition, security auditing, and AI-native engineering.",
     },

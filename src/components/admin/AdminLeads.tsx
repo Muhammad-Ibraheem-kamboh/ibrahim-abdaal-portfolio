@@ -154,7 +154,7 @@ export function AdminLeads() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[40px] items-center rounded-full px-4 py-2 text-sm font-semibold"
-                    style={{ backgroundColor: "var(--accent)", color: "var(--bg)" }}
+                    style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
                   >
                     WhatsApp {lead.whatsapp}
                   </a>
@@ -220,7 +220,7 @@ export function AdminLeads() {
         type="submit"
         disabled={state.kind === "loading"}
         className="min-h-[46px] w-full rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
-        style={{ backgroundColor: "var(--accent)", color: "var(--bg)" }}
+        style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
       >
         Log in and see client messages
       </button>

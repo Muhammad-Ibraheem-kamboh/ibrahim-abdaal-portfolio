@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PROFILE } from "@/data/profile";
 import { SITE_URL } from "@/lib/site-url";
 
 export const metadata: Metadata = {
@@ -28,26 +29,44 @@ export const metadata: Metadata = {
 const SERVICES = [
   {
     name: "Business Website Development",
+    href: "/website-development-karachi",
+    serviceKey: "Business Website",
     text: "Fast, mobile-friendly websites for small businesses, shops, tutors and freelancers in Karachi and across Pakistan. Google-ready pages with your services, prices and WhatsApp contact button.",
   },
   {
     name: "Mobile App MVP",
+    href: null,
+    serviceKey: "Mobile App MVP",
     text: "A first working version of your Android app idea, built with modern tools and checked step by step, so you can test it with real users before spending big money.",
   },
   {
     name: "AI Automation for Small Business",
+    href: "/ai-automation-pakistan",
+    serviceKey: "AI Automation",
     text: "Simple AI help for daily work: customer reply drafts, content writing, data cleanup, summaries and WhatsApp workflow setup that saves your time every day.",
   },
   {
     name: "Online Tuition Class 1-12",
+    href: "/online-tuition-pakistan",
+    serviceKey: "Online Tuition Class 1-12",
     text: "Online tuition for all subjects, Class 1 to 12, from a BS Mathematics student at IBA Karachi. First demo class is free, then PKR 3,000 per month.",
   },
   {
     name: "CV Making Service",
+    href: "/cv-making-service-pakistan",
+    serviceKey: "CV Making",
     text: "Clean, professional CVs for students and job seekers in Pakistan, written from your real education and experience. No fake claims, ready to send to employers.",
   },
   {
+    name: "Vocal Isolation (PureVoice Studio)",
+    href: "/vocal-isolation-service",
+    serviceKey: "Vocal Isolation",
+    text: "Clean voice extraction from songs, lectures, Qawwalis and Naats with smart silence trimming and MP3 or MP4 delivery using PureVoice Studio.",
+  },
+  {
     name: "Short Video Editing",
+    href: null,
+    serviceKey: "Short Video Editing",
     text: "Short videos for WhatsApp status, YouTube Shorts, TikTok and Instagram Reels: clean cuts, captions and simple effects for shops, tutors and creators.",
   },
 ];
@@ -118,18 +137,53 @@ export default function ServicesPage() {
           </p>
 
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((s) => (
-              <article
-                key={s.name}
-                className="rounded-2xl border p-6"
-                style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
-              >
-                <h2 className="text-xl font-bold" style={{ color: "var(--ink)" }}>{s.name}</h2>
-                <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-                  {s.text}
-                </p>
-              </article>
-            ))}
+            {SERVICES.map((s) => {
+              const waHref =
+                `https://wa.me/${PROFILE.whatsappDigits}?text=` +
+                encodeURIComponent(`Assalamualaikum Abdaal, I need ${s.serviceKey}. Please share price and time.`);
+              return (
+                <article
+                  key={s.name}
+                  className="flex flex-col justify-between rounded-2xl border p-6"
+                  style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
+                >
+                  <div>
+                    <h2 className="text-xl font-bold" style={{ color: "var(--ink)" }}>{s.name}</h2>
+                    <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+                      {s.text}
+                    </p>
+                  </div>
+                  <div className="mt-5 flex flex-wrap gap-2.5 border-t pt-4" style={{ borderColor: "var(--border)" }}>
+                    {s.href ? (
+                      <Link
+                        href={s.href}
+                        className="inline-flex min-h-[36px] items-center rounded-full px-4 py-1.5 text-xs font-bold"
+                        style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
+                      >
+                        Details &amp; Order →
+                      </Link>
+                    ) : (
+                      <a
+                        href={waHref}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-[36px] items-center rounded-full px-4 py-1.5 text-xs font-bold"
+                        style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
+                      >
+                        Order on WhatsApp
+                      </a>
+                    )}
+                    <Link
+                      href="/contact"
+                      className="inline-flex min-h-[36px] items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold"
+                      style={{ borderColor: "var(--border)", color: "var(--ink)" }}
+                    >
+                      Contact
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
 
           <h2 className="mt-16 text-3xl font-bold" style={{ color: "var(--ink)" }}>

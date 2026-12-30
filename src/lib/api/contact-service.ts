@@ -631,10 +631,10 @@ export class ContactService {
         status: 503,
         headers: { "Content-Type": "application/problem+json; charset=utf-8", "Cache-Control": "no-store" },
         body: buildProblemBody({
-          type: "https://abdaal.me/problems/email-service-not-configured",
+          type: "https://abdaal.me/problems/lead-delivery-not-configured",
           title: "Service Unavailable",
           status: 503,
-          detail: `Message delivery is not configured on this deployment yet. Your message was NOT sent — please email ${config.toEmail} directly.`,
+          detail: `Message delivery is not active on this server yet (neither database storage nor email relay has an API key configured). Your message was NOT sent — please email ${config.toEmail} or message on WhatsApp.`,
           instance,
         }),
       };

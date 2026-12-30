@@ -1764,8 +1764,8 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                     extraction &amp; smart silence trimmer in Python/Flask with CPU throttling and FFmpeg remuxing.
                   </li>
                   <li>
-                    <strong className="text-ink">Akhuwat College Kasur CMS:</strong> Full-stack React 19, TypeScript,
-                    Express &amp; Drizzle/PostgreSQL campus ERP live on Vercel.
+                    <strong className="text-ink">Akhuwat College Kasur CMS:</strong> React 19, TypeScript,
+                    Express &amp; Drizzle/PostgreSQL college management web app live on Vercel.
                   </li>
                   <li>
                     <strong className="text-ink">Akhuwat Academic Management System:</strong> Single-file HTML/Tailwind/JS

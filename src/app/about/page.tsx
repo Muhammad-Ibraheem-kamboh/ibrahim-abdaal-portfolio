@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import React from "react";
-import Image from "next/image";
 import { PROFILE } from "@/data/profile";
 import { DoubleBezel } from "@/components/ui/DoubleBezel";
 import { CapabilityMatrix } from "@/components/home/CapabilityMatrix";
@@ -26,10 +25,10 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <div className="pb-12">
-      {/* Intro & Portrait Split */}
+      {/* Intro & Identity Overview */}
       <section className="border-b py-16 sm:py-24" style={{ borderColor: "var(--border)" }}>
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <Reveal>
                 <span
@@ -70,23 +69,50 @@ export default function AboutPage() {
 
             <div className="lg:col-span-5">
               <Reveal delay={0.1}>
-                <DoubleBezel innerClassName="overflow-hidden">
-                  <div className="relative aspect-[3/4] w-full overflow-hidden">
-                    <Image
-                      src="/images/portraits/ibraheem-real.jpeg"
-                      alt="Muhammad Ibrahim executive portrait"
-                      fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 420px"
-                      className="object-cover"
-                    />
+                <DoubleBezel innerClassName="p-6 sm:p-7">
+                  <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: "var(--border)" }}>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.18em]" style={{ color: "var(--accent)" }}>
+                      Verified Profile
+                    </span>
+                    <span className="font-mono text-xs" style={{ color: "var(--ink-subtle)" }}>
+                      abdaal.me
+                    </span>
                   </div>
-                  <div
-                    className="border-t px-5 py-3.5 font-mono text-xs"
-                    style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
-                  >
-                    Muhammad Ibrahim (Abdaal) · BS Mathematics, IBA Karachi
-                  </div>
+
+                  <dl className="mt-5 space-y-4 text-sm">
+                    <div className="border-b pb-3" style={{ borderColor: "var(--border)" }}>
+                      <dt className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
+                        Current Degree
+                      </dt>
+                      <dd className="mt-1 font-medium" style={{ color: "var(--ink)" }}>
+                        BS Mathematics · IBA Karachi
+                      </dd>
+                    </div>
+                    <div className="border-b pb-3" style={{ borderColor: "var(--border)" }}>
+                      <dt className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
+                        Scholarship Foundation
+                      </dt>
+                      <dd className="mt-1 font-medium" style={{ color: "var(--ink)" }}>
+                        Akhuwat College Kasur (Full Merit Scholar)
+                      </dd>
+                    </div>
+                    <div className="border-b pb-3" style={{ borderColor: "var(--border)" }}>
+                      <dt className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
+                        Community Initiative
+                      </dt>
+                      <dd className="mt-1 font-medium" style={{ color: "var(--ink)" }}>
+                        Founder &amp; Operations Lead · TechForAll
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
+                        Client &amp; Project Focus
+                      </dt>
+                      <dd className="mt-1 font-medium" style={{ color: "var(--ink)" }}>
+                        Websites, Android MVPs, AI Automation &amp; Online Tuition
+                      </dd>
+                    </div>
+                  </dl>
                 </DoubleBezel>
               </Reveal>
             </div>

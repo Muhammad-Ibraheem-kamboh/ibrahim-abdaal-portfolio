@@ -125,8 +125,7 @@ const PERSON_JSON_LD = JSON.stringify({
         "Ibraheem Abdaal",
       ],
       url: SITE_URL,
-      image: `${SITE_URL}/images/portraits/ibraheem-real.jpeg`,
-      jobTitle: "BS Mathematics Student & Full-Stack / AI Systems Builder",
+      jobTitle: "BS Mathematics Student & Software / AI Systems Builder",
       description:
         "BS Mathematics student at IBA Karachi exploring AI, software development, defensive cybersecurity, and mathematics, and Founder of TechForAll.",
       email: `mailto:${PROFILE.email}`,
