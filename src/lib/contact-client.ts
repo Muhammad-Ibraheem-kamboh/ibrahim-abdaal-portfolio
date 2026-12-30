@@ -19,7 +19,6 @@ export const SERVICE_OPTIONS = [
   ["website", "Website"],
   ["app", "App"],
   ["ai-automation", "AI Automation"],
-  ["tuition", "Tuition"],
   ["cv", "CV"],
   ["video", "Video"],
   ["other", "Other"],

@@ -48,11 +48,11 @@ export const PROFILE = {
   googleProfileUrl: "https://www.google.com/search?q=Ibraheem+Abdaal",
   techForAllUrl: "https://tech-for-all-mauve.vercel.app/",
   heroTaglines: {
-    mathematician: {
-      label: "mathematician",
-      headline: "Discrete structures, formal logic, and proof discipline.",
+    systems: {
+      label: "iba karachi",
+      headline: "Structured logic, clean boundaries, and practical execution.",
       detail:
-        "BS Mathematics student at IBA Karachi grounding software architecture in state spaces, invariant safety, and rigorous models.",
+        "Undergraduate student at IBA Karachi grounding software architecture in explicit state models, reliability, and clear problem decomposition.",
     },
     builder: {
       label: "<builder>",
@@ -62,29 +62,29 @@ export const PROFILE = {
     },
   },
   originNarrative: [
-    "From rural Mehrabpur, Sindh to Akhuwat College Kasur on a full merit scholarship, now studying Mathematics at IBA Karachi.",
-    "Driven by the belief that knowledge must create opportunity, I founded TechForAll to provide tuition-free tech education and hardware access to youth across Sindh.",
-    "As a builder, I fuse mathematical logic with AI-powered execution to ship high-impact software — from offline peer-to-peer communication tools to AI university assistants.",
+    "From rural Mehrabpur, Sindh to Akhuwat College Kasur on a full merit scholarship, and now an undergraduate student at IBA Karachi.",
+    "Driven by the belief that knowledge must create opportunity, I founded TechForAll to expand free tech education and shared hardware access for youth across Sindh.",
+    "As a builder, I combine structured analytical thinking with modern AI engineering to ship practical software—from offline peer-to-peer utilities to campus apps and client websites.",
   ],
   education: [
     {
       id: "iba-karachi",
       institution: "Institute of Business Administration (IBA), Karachi",
       location: "Karachi, Pakistan",
-      program: "BS Mathematics (Planning Computer Science Minor)",
+      program: "Undergraduate Program (BS)",
       period: "1st Semester · Enrolled Aug 2026",
       distinctions: [
         "Active member, IBA Cybersecurity Society (home-lab networking & packet inspection)",
         "Genesis Hackathon participant (IBA Computer Science Society)",
       ],
       coursework: [
-        "Calculus",
-        "Discrete Mathematics",
-        "Logic & Proofs",
+        "Analytical Reasoning",
+        "Discrete Logic",
+        "Proofs & Modeling",
         "C++ Programming",
       ],
       story:
-        "Studying formal mathematics while applying structural reasoning to systems software, local-first privacy tools, and defensive security labs.",
+        "Studying at IBA Karachi while building software systems, local-first privacy tools, and participating in defensive security labs.",
     },
     {
       id: "akhuwat-kasur",
@@ -109,7 +109,7 @@ export const PROFILE = {
       period: "Completed · Scholarship Recipient",
       distinctions: ["Academic Scholarship Recipient"],
       story:
-        "Established core foundations in logic, mathematics, and introductory programming that opened the door to national merit scholarships.",
+        "Established core foundations in logic, analytical reasoning, and introductory programming that opened the door to national merit scholarships.",
     },
   ] satisfies EducationEntry[],
   capabilityTiers: [
@@ -117,14 +117,14 @@ export const PROFILE = {
       id: "core-foundations",
       tierNumber: "01",
       title: "Core Foundations",
-      subtitle: "Hand-written fundamentals & mathematical reasoning",
+      subtitle: "Hand-written fundamentals & structured logic",
       honestNote:
-        "Honest scope: solid grasp of syntax, control flow, memory intuition, and mathematical modeling — no inflated 95% bars.",
+        "Practical fluency across core syntax, control flow, memory concepts, and structured problem solving.",
       items: [
         { name: "Python (Basics)", context: "Scripting, OpenCV/MediaPipe prototypes", icon: "/icons/tech/python.svg" },
         { name: "C & C++ (Basics)", context: "University coursework, pointers & memory basics", icon: "/icons/tech/cplusplus.svg" },
         { name: "HTML5 & CSS3", context: "Semantic layouts, unicode-range typography rules", icon: "/icons/tech/html5.svg" },
-        { name: "Calculus & Discrete Math", context: "Proofs, sets, logic, state transitions" },
+        { name: "Analytical Logic", context: "State transitions, proof reasoning & structured models" },
         { name: "Defensive Networking", context: "Home-lab packet inspection, UDP/TCP sockets", icon: "/icons/tech/linux.svg" },
       ],
     },
@@ -150,12 +150,12 @@ export const PROFILE = {
       title: "Quality & Security Practices",
       subtitle: "Defensive invariants baked into every shipped build",
       honestNote:
-        "Inspired by cybersecurity study: isolate trust boundaries, bind locally, verify weights, and never misrepresent MVP scope.",
+        "Inspired by cybersecurity study: isolate trust boundaries, bind locally, verify weights, and keep scope explicit.",
       items: [
         { name: "Loopback Binding (127.0.0.1)", context: "Local utility servers inaccessible from external LAN" },
         { name: "Android Keystore AES-GCM", context: "Hardware-backed API secret protection in Khabar" },
         { name: "SHA-256 Model Integrity", context: "Verifying downloaded ML assets before execution" },
-        { name: "Honest MVP Scoping", context: "Distinguishing live behavior from planned roadmap" },
+        { name: "Clear MVP Scoping", context: "Distinguishing shipped behavior from planned roadmap" },
         { name: "Verification Before Claims", context: "Automated tests, typechecks, and live captures" },
       ],
     },
@@ -168,7 +168,7 @@ export const PROFILE = {
       period: "Ongoing",
       category: "Leadership",
       summary:
-        "Founded a social impact initiative expanding tuition-free technical education and shared community compute access across Pakistan alongside Lead Software Architect Anas Mujahid.",
+        "Founded a social impact initiative expanding fee-free technical education and shared community compute access across Pakistan alongside Lead Software Architect Anas Mujahid.",
     },
     {
       id: "lahore-science-mela",

@@ -53,7 +53,7 @@ export function SecureWalkiePreview() {
       className="rounded-2xl border p-4 sm:p-6"
       style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-recessed)" }}
     >
-      {/* Unmistakable Honesty Banner */}
+      {/* Current v1.0.0 Scope Notice */}
       <div
         className="mb-5 flex items-start gap-3 rounded-xl border p-3.5 text-xs"
         style={{

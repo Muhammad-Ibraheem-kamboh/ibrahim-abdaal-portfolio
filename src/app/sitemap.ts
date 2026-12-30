@@ -14,7 +14,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/contact`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/website-development-karachi`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/ai-automation-pakistan`, lastModified, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/online-tuition-pakistan`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/cv-making-service-pakistan`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/vocal-isolation-service`, lastModified, changeFrequency: "weekly", priority: 0.9 },
   ];

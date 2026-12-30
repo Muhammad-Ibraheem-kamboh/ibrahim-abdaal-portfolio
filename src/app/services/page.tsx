@@ -2,32 +2,51 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PROFILE } from "@/data/profile";
 import { FEATURED_HOME_FAQS } from "@/data/faqs";
-import { SERVICES_CATALOG } from "@/data/services";
+import { SERVICES_CATALOG, type ServiceIconId } from "@/data/services";
 import { SITE_URL } from "@/lib/site-url";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
+import { DoubleBezel } from "@/components/ui/DoubleBezel";
+import { BezelIcon } from "@/components/ui/BezelIcon";
+import {
+  Cpu,
+  DeviceMobile,
+  FileText,
+  Globe,
+  VideoCamera,
+  Waveform,
+} from "@phosphor-icons/react/dist/ssr";
 
 export const metadata: Metadata = {
   title: "Website, App & AI Automation Services in Pakistan",
   description:
-    "Affordable website development, mobile app MVP, AI automation, CV making, video editing, vocal isolation and online tuition Class 1-12 in Pakistan by Muhammad Ibraheem (Abdaal), BS Mathematics student at IBA Karachi.",
+    "Business website development, Android app MVPs, AI automation, CV creation, vocal isolation, and short video editing across Karachi and Pakistan by Muhammad Ibraheem (Abdaal).",
   keywords: [
     "website development Pakistan",
     "small business website Karachi",
     "AI automation Pakistan",
     "mobile app developer Pakistan",
-    "online tuition Pakistan",
     "CV making service Pakistan",
+    "vocal isolation service",
     "video editing service Pakistan",
   ],
   alternates: { canonical: "/services" },
   openGraph: {
     title: "Website, App & AI Automation Services in Pakistan | Abdaal.me",
     description:
-      "Websites, apps, AI automation, CVs, vocal isolation, video editing and online tuition for businesses and students in Pakistan. Honest scope and prices agreed in writing before work starts.",
+      "Websites, Android MVPs, AI automation, CVs, vocal isolation, and short video editing for businesses and individuals in Pakistan.",
     url: "/services",
     type: "website",
   },
 };
+
+function renderServiceIcon(id: ServiceIconId) {
+  if (id === "globe") return <Globe size={18} weight="bold" />;
+  if (id === "cpu") return <Cpu size={18} weight="bold" />;
+  if (id === "mobile") return <DeviceMobile size={18} weight="bold" />;
+  if (id === "document") return <FileText size={18} weight="bold" />;
+  if (id === "waveform") return <Waveform size={18} weight="bold" />;
+  return <VideoCamera size={18} weight="bold" />;
+}
 
 const JSON_LD = JSON.stringify({
   "@context": "https://schema.org",
@@ -83,11 +102,10 @@ export default function ServicesPage() {
               Website, App &amp; AI Automation Services in Pakistan
             </h1>
             <p className="mt-5 text-base leading-relaxed sm:text-lg" style={{ color: "var(--ink-muted)" }}>
-              I am Muhammad Ibraheem (Abdaal), a BS Mathematics student at IBA Karachi. I build websites, Android app
-              MVPs, and AI automation for small businesses and students—clear scope, prices agreed in writing before
-              work starts, and direct support on WhatsApp. Explore{" "}
+              I build responsive websites, Android MVPs, and practical AI workflows for startups, local businesses, and
+              individuals—with scope and delivery agreed clearly in writing and direct communication on WhatsApp. See{" "}
               <Link href="/work" className="underline" style={{ color: "var(--ink)" }}>
-                real shipped projects
+                shipped projects
               </Link>{" "}
               or{" "}
               <Link href="/contact" className="underline" style={{ color: "var(--ink)" }}>
@@ -97,24 +115,21 @@ export default function ServicesPage() {
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES_CATALOG.map((s) => {
               const waHref =
                 `https://wa.me/${PROFILE.whatsappDigits}?text=` +
                 encodeURIComponent(`Assalamualaikum Abdaal, I need ${s.serviceKey}. Please share price and time.`);
               return (
-                <article
-                  key={s.id}
-                  className="flex flex-col justify-between rounded-2xl border p-5 sm:p-6"
-                  style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
-                >
+                <DoubleBezel key={s.id} className="h-full" innerClassName="flex flex-col justify-between p-5 sm:p-6">
                   <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-xl font-bold leading-snug" style={{ color: "var(--ink)" }}>
-                        {s.name}
-                      </h2>
+                    <div className="flex items-start justify-between gap-3">
+                      <BezelIcon size="md">{renderServiceIcon(s.iconId)}</BezelIcon>
                     </div>
-                    <p className="mt-2 font-mono text-[11px]" style={{ color: "var(--accent)" }}>
+                    <h2 className="mt-4 text-xl font-bold leading-snug" style={{ color: "var(--ink)" }}>
+                      {s.name}
+                    </h2>
+                    <p className="mt-1.5 font-mono text-[11px]" style={{ color: "var(--accent)" }}>
                       {s.pricingNote}
                     </p>
                     <p className="mt-3 text-sm leading-relaxed sm:text-[15px]" style={{ color: "var(--ink-muted)" }}>
@@ -165,7 +180,7 @@ export default function ServicesPage() {
                       Get Quote
                     </Link>
                   </div>
-                </article>
+                </DoubleBezel>
               );
             })}
           </div>

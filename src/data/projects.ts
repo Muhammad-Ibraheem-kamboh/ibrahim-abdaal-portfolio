@@ -58,7 +58,7 @@ export interface ProjectItem {
 export const PROJECTS: ProjectItem[] = [
   {
     slug: "techforall",
-    title: "TechForAll — Tuition-Free Tech Access & Operations",
+    title: "TechForAll — Free Tech Access & Operations",
     shortTitle: "TechForAll",
     subtitle: "Founder-led social impact initiative expanding compute & technical learning in Pakistan",
     category: "impact",
@@ -85,7 +85,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     techIcons: ["/icons/tech/react-light.svg"],
     summary:
-      "Growing up walking 3 to 4 km just to touch a computer in rural Sindh made digital access personal. TechForAll is the social impact initiative I founded, collaborating with Lead Software Architect Anas Mujahid, to organize tuition-free foundational tech learning and practical compute access for underserved students.",
+      "Growing up walking 3 to 4 km just to touch a computer in rural Sindh made digital access personal. TechForAll is the social impact initiative I founded, collaborating with Lead Software Architect Anas Mujahid, to organize fee-free foundational tech learning and practical compute access for underserved students.",
     problem:
       "Talented students across Pakistan's smaller towns like Mehrabpur often possess grit and analytical ability but lack structured mentorship, shared hardware access, and clear learning pathways.",
     architectureSummary:
@@ -98,7 +98,7 @@ export const PROJECTS: ProjectItem[] = [
     ],
     systemAnatomy: [
       { node: "Underserved Student Outreach", detail: "Identifying motivated learners across local communities", layer: "input" },
-      { node: "Curriculum & Lab Logistics", detail: "Structuring tuition-free foundations & shared compute hours", layer: "process" },
+      { node: "Curriculum & Lab Logistics", detail: "Structuring free tech foundations & shared compute hours", layer: "process" },
       { node: "Mentorship & Accountability", detail: "Peer cohorts modeled on Akhuwat & scholarship networks", layer: "security" },
       { node: "Student Technical Autonomy", detail: "Learners building real projects & applying to merit programs", layer: "output" },
     ],
@@ -393,7 +393,7 @@ export const PROJECTS: ProjectItem[] = [
     aiWorkflowNote:
       "Rapidly prototyped and iterated before the Lahore Science Mela 2025 exhibition, prioritizing immediate browser portability and live walkthrough clarity.",
     securityAndHonestyNotes: [
-      "Honest Stack Disclosure: Built as a single-file HTML + Tailwind CDN + vanilla JS application; its earlier standalone GitHub Pages repo was archived after evolving into the live Akhuwat College Kasur CMS.",
+      "Architecture Note: Built as a single-file HTML + Tailwind CDN + vanilla JS application; its earlier standalone GitHub Pages repo was archived after evolving into the live Akhuwat College Kasur CMS.",
       "Screenshot captured directly from the original exhibition prototype.",
     ],
     systemAnatomy: [
@@ -441,7 +441,7 @@ export const PROJECTS: ProjectItem[] = [
     aiWorkflowNote:
       "Used Flutter cross-platform scaffolding (`provider`, `shared_preferences`, `file_picker`) to validate raw UDP/TCP socket behavior between Android and Windows before layering audio or cryptographic protocols.",
     securityAndHonestyNotes: [
-      "STRICT HONESTY DISCLOSURE: Verified `v1.0.0` source code implements UDP `45456` discovery + plain-JSON TCP `45455` text & Base64 file transfer ONLY. It contains NO live audio/voice streaming and NO end-to-end encryption yet.",
+      "Current v1.0.0 Scope: Verified source code implements UDP `45456` discovery + plain-JSON TCP `45455` text & Base64 file transfer ONLY. It contains NO live audio/voice streaming and NO end-to-end encryption yet.",
       "Do not deploy on untrusted public networks until transport encryption is implemented; currently intended strictly as a trusted-LAN P2P MVP.",
     ],
     plannedRoadmap: [

@@ -2,21 +2,24 @@ import type { Metadata } from "next";
 import React from "react";
 import { PROFILE } from "@/data/profile";
 import { DoubleBezel } from "@/components/ui/DoubleBezel";
+import { BezelIcon } from "@/components/ui/BezelIcon";
 import { CapabilityMatrix } from "@/components/home/CapabilityMatrix";
+import { InteractiveJourneyTimeline } from "@/components/home/InteractiveJourneyTimeline";
 import { ButtonInButton } from "@/components/ui/ButtonInButton";
 import { Reveal } from "@/components/ui/Reveal";
+import { BookOpen, GraduationCap, RocketLaunch, Trophy } from "@phosphor-icons/react/dist/ssr";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Ibrahim Abdaal (Muhammad Ibraheem): from rural Mehrabpur, Sindh to Akhuwat College Kasur, IBA Karachi BS Mathematics, and Founder of TechForAll.",
+    "Ibrahim Abdaal (Muhammad Ibraheem): from rural Mehrabpur, Sindh to Akhuwat College Kasur, undergraduate student at IBA Karachi, and Founder of TechForAll.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
     title: "About | Ibrahim Abdaal (Muhammad Ibraheem)",
     description:
-      "Origin story, education at IBA Karachi & Akhuwat College Kasur, and engineering philosophy of Muhammad Ibraheem (Ibrahim Abdaal).",
+      "Origin story, education at IBA Karachi & Akhuwat College Kasur, personal journey, and engineering toolkit of Muhammad Ibraheem (Ibrahim Abdaal).",
     url: "/about",
     type: "profile",
   },
@@ -26,7 +29,7 @@ export default function AboutPage() {
   return (
     <div className="pb-12">
       {/* Intro & Identity Overview */}
-      <section className="border-b py-16 sm:py-24" style={{ borderColor: "var(--border)" }}>
+      <section className="border-b py-12 sm:py-20" style={{ borderColor: "var(--border)" }}>
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -39,10 +42,10 @@ export default function AboutPage() {
                     color: "var(--accent)",
                   }}
                 >
-                  Origin &amp; Engineering Philosophy
+                  Origin &amp; Approach
                 </span>
                 <h1
-                  className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-5xl"
+                  className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-5xl"
                   style={{ color: "var(--ink)" }}
                 >
                   Muhammad Ibrahim{" "}
@@ -61,7 +64,7 @@ export default function AboutPage() {
                 </div>
 
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <ButtonInButton href="/work" label="Inspect Shipped Systems" variant="primary" />
+                  <ButtonInButton href="/work" label="Explore Shipped Projects" variant="primary" />
                   <ButtonInButton href="/contact" label="Get in Touch" variant="secondary" />
                 </div>
               </Reveal>
@@ -69,11 +72,16 @@ export default function AboutPage() {
 
             <div className="lg:col-span-5">
               <Reveal delay={0.1}>
-                <DoubleBezel innerClassName="p-6 sm:p-7">
+                <DoubleBezel innerClassName="p-5 sm:p-7">
                   <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: "var(--border)" }}>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.18em]" style={{ color: "var(--accent)" }}>
-                      Verified Profile
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <BezelIcon size="sm">
+                        <GraduationCap size={16} weight="bold" />
+                      </BezelIcon>
+                      <span className="font-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: "var(--accent)" }}>
+                        Profile Snapshot
+                      </span>
+                    </div>
                     <span className="font-mono text-xs" style={{ color: "var(--ink-subtle)" }}>
                       abdaal.me
                     </span>
@@ -82,10 +90,10 @@ export default function AboutPage() {
                   <dl className="mt-5 space-y-4 text-sm">
                     <div className="border-b pb-3" style={{ borderColor: "var(--border)" }}>
                       <dt className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
-                        Current Degree
+                        University
                       </dt>
                       <dd className="mt-1 font-medium" style={{ color: "var(--ink)" }}>
-                        BS Mathematics · IBA Karachi
+                        Undergraduate Student · IBA Karachi
                       </dd>
                     </div>
                     <div className="border-b pb-3" style={{ borderColor: "var(--border)" }}>
@@ -106,10 +114,10 @@ export default function AboutPage() {
                     </div>
                     <div>
                       <dt className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
-                        Client &amp; Project Focus
+                        Development Focus
                       </dt>
                       <dd className="mt-1 font-medium" style={{ color: "var(--ink)" }}>
-                        Websites, Android MVPs, AI Automation &amp; Online Tuition
+                        Websites, Android MVPs, AI Automation &amp; CVs
                       </dd>
                     </div>
                   </dl>
@@ -120,10 +128,24 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Education Timeline (Strict Zero Numerical Scores) */}
+      {/* Restored Full Interactive Personal Journey Timeline */}
+      <section
+        aria-labelledby="about-journey-heading"
+        className="border-b py-14 sm:py-24"
+        style={{ borderColor: "var(--border)" }}
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <h2 id="about-journey-heading" className="sr-only">
+            Personal Journey Timeline
+          </h2>
+          <InteractiveJourneyTimeline ctaHref="/work" />
+        </div>
+      </section>
+
+      {/* Education Timeline Cards */}
       <section
         aria-labelledby="education-heading"
-        className="border-b py-20 sm:py-24"
+        className="border-b py-14 sm:py-24"
         style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-recessed)" }}
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -136,14 +158,14 @@ export default function AboutPage() {
                 color: "var(--accent)",
               }}
             >
-              Academic Trajectory
+              Academic Background
             </span>
             <h2
               id="education-heading"
               className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl"
               style={{ color: "var(--ink)" }}
             >
-              Scholarship Milestones &amp; Coursework
+              Education &amp; Scholarships
             </h2>
           </Reveal>
 
@@ -152,10 +174,15 @@ export default function AboutPage() {
               <Reveal key={edu.id} delay={idx * 0.08}>
                 <DoubleBezel className="h-full" innerClassName="flex flex-col justify-between p-6">
                   <div>
-                    <p className="font-mono text-xs font-medium" style={{ color: "var(--accent)" }}>
-                      {edu.period}
-                    </p>
-                    <h3 className="mt-2 font-display text-xl font-bold" style={{ color: "var(--ink)" }}>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-mono text-xs font-medium" style={{ color: "var(--accent)" }}>
+                        {edu.period}
+                      </p>
+                      <BezelIcon size="sm">
+                        <GraduationCap size={15} weight="bold" />
+                      </BezelIcon>
+                    </div>
+                    <h3 className="mt-3 font-display text-xl font-bold" style={{ color: "var(--ink)" }}>
                       {edu.institution}
                     </h3>
                     <p className="mt-1 text-sm font-medium" style={{ color: "var(--ink-muted)" }}>
@@ -201,7 +228,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 3-Tier Honest Capability Matrix */}
+      {/* 3-Tier Capability Matrix */}
       <div className="border-b" style={{ borderColor: "var(--border)" }}>
         <CapabilityMatrix />
       </div>
@@ -209,7 +236,7 @@ export default function AboutPage() {
       {/* Leadership, Exhibitions & Programs */}
       <section
         aria-labelledby="leadership-heading"
-        className="border-b py-20 sm:py-24"
+        className="border-b py-14 sm:py-24"
         style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-recessed)" }}
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -238,10 +265,15 @@ export default function AboutPage() {
               <Reveal key={entry.id} delay={idx * 0.05}>
                 <DoubleBezel className="h-full" innerClassName="p-6">
                   <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                    <span style={{ color: "var(--accent)" }}>{entry.category}</span>
+                    <span className="inline-flex items-center gap-2">
+                      <BezelIcon size="sm">
+                        <Trophy size={14} weight="bold" />
+                      </BezelIcon>
+                      <span style={{ color: "var(--accent)" }}>{entry.category}</span>
+                    </span>
                     <span style={{ color: "var(--ink-subtle)" }}>{entry.period}</span>
                   </div>
-                  <h3 className="mt-2 font-display text-lg font-bold" style={{ color: "var(--ink)" }}>
+                  <h3 className="mt-3 font-display text-lg font-bold" style={{ color: "var(--ink)" }}>
                     {entry.title}
                   </h3>
                   <p className="mt-1 text-xs font-medium" style={{ color: "var(--ink-subtle)" }}>
@@ -258,7 +290,7 @@ export default function AboutPage() {
       </section>
 
       {/* Off the Clock: Reading Shelf & Sports */}
-      <section aria-labelledby="off-clock-heading" className="py-20 sm:py-24">
+      <section aria-labelledby="off-clock-heading" className="py-14 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <h2
@@ -279,10 +311,15 @@ export default function AboutPage() {
               {PROFILE.offTheClock.books.map((book) => (
                 <DoubleBezel key={book.title} className="h-full" innerClassName="flex flex-col justify-between p-5">
                   <div>
-                    <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
-                      Reading
-                    </span>
-                    <h3 className="mt-2 font-serif text-xl font-normal italic" style={{ color: "var(--ink)" }}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
+                        Reading
+                      </span>
+                      <BezelIcon size="sm">
+                        <BookOpen size={14} weight="bold" />
+                      </BezelIcon>
+                    </div>
+                    <h3 className="mt-3 font-serif text-xl font-normal italic" style={{ color: "var(--ink)" }}>
                       {book.title}
                     </h3>
                     <p className="mt-1 font-mono text-xs" style={{ color: "var(--ink-subtle)" }}>
@@ -299,10 +336,15 @@ export default function AboutPage() {
             <div className="lg:col-span-4">
               <DoubleBezel recessed className="h-full" innerClassName="flex flex-col justify-between p-6">
                 <div>
-                  <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
-                    Sports &amp; Courts
-                  </span>
-                  <h3 className="mt-2 font-display text-xl font-bold" style={{ color: "var(--ink)" }}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
+                      Sports &amp; Courts
+                    </span>
+                    <BezelIcon size="sm">
+                      <RocketLaunch size={14} weight="bold" />
+                    </BezelIcon>
+                  </div>
+                  <h3 className="mt-3 font-display text-xl font-bold" style={{ color: "var(--ink)" }}>
                     Active Play
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>

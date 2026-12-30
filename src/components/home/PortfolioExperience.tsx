@@ -5,7 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ProjectItem } from "@/data/projects";
 import { PROFILE } from "@/data/profile";
-import { FEATURED_HOME_SERVICES } from "@/data/services";
+import {
+  FEATURED_HOME_SERVICES,
+  SERVICES_CATALOG,
+  type ServiceIconId,
+} from "@/data/services";
 import { FEATURED_HOME_FAQS } from "@/data/faqs";
 import {
   SERVICE_OPTIONS,
@@ -14,8 +18,11 @@ import {
   validateContactClientInput,
 } from "@/lib/contact-client";
 import { HeroLaptop3D } from "./HeroLaptop3D";
+import { InteractiveJourneyTimeline } from "./InteractiveJourneyTimeline";
 import { CursorHalo } from "./CursorHalo";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
+import { DoubleBezel } from "@/components/ui/DoubleBezel";
+import { BezelIcon } from "@/components/ui/BezelIcon";
 import {
   ArrowDownRightIcon,
   ArrowUpRightIcon,
@@ -32,7 +39,32 @@ import {
   SendIcon,
   XIcon,
 } from "@/components/ui/LucideIcons";
-import { WhatsappLogo } from "@phosphor-icons/react";
+import {
+  Cpu,
+  DeviceMobile,
+  FileText,
+  Globe,
+  VideoCamera,
+  Waveform,
+  WhatsappLogo,
+} from "@phosphor-icons/react";
+
+function renderServiceIcon(iconId: ServiceIconId) {
+  switch (iconId) {
+    case "globe":
+      return <Globe size={18} weight="light" aria-hidden="true" />;
+    case "cpu":
+      return <Cpu size={18} weight="light" aria-hidden="true" />;
+    case "mobile":
+      return <DeviceMobile size={18} weight="light" aria-hidden="true" />;
+    case "document":
+      return <FileText size={18} weight="light" aria-hidden="true" />;
+    case "waveform":
+      return <Waveform size={18} weight="light" aria-hidden="true" />;
+    case "video":
+      return <VideoCamera size={18} weight="light" aria-hidden="true" />;
+  }
+}
 
 function getPrimaryLink(project: ProjectItem): { label: string; url: string } {
   if (project.liveUrl && project.slug === "techforall") {
@@ -123,9 +155,10 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
     }
   };
 
-  // Bidirectional Scroll Reveal Observer
+  // Bi-Directional Scroll Reveal Observer + Pointer Spotlight / 3D Tilt / Magnetic Pull
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const revealEls = Array.from(
       document.querySelectorAll<HTMLElement>(".reveal, .reveal-left, .reveal-right, .reveal-top")
     );
@@ -140,17 +173,85 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-visible");
+          } else {
+            entry.target.classList.remove("is-visible");
           }
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
     );
 
     for (const el of revealEls) {
       observer.observe(el);
     }
 
-    return () => observer.disconnect();
+    if (!isFinePointer) {
+      return () => observer.disconnect();
+    }
+
+    let activeCard: HTMLElement | null = null;
+    let activeMagBtn: HTMLElement | null = null;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const card = target ? (target.closest(".spotlight-card, .hero-stat-card") as HTMLElement | null) : null;
+
+      if (activeCard && activeCard !== card) {
+        activeCard.style.transform = "";
+        activeCard.style.setProperty("--mx", "50%");
+        activeCard.style.setProperty("--my", "50%");
+        activeCard = null;
+      }
+
+      if (card) {
+        activeCard = card;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty("--mx", `${x}px`);
+        card.style.setProperty("--my", `${y}px`);
+        const nx = (x / rect.width - 0.5) * 2;
+        const ny = (y / rect.height - 0.5) * 2;
+        const rotateX = (-ny * 4).toFixed(2);
+        const rotateY = (nx * 4.5).toFixed(2);
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        card.style.setProperty("--glow-color", isLight ? "rgba(63, 98, 18, 0.14)" : "rgba(200, 241, 105, 0.14)");
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px) scale(1.015)`;
+      }
+
+      const magBtn = target ? (target.closest(".magnetic-btn") as HTMLElement | null) : null;
+      if (activeMagBtn && activeMagBtn !== magBtn) {
+        activeMagBtn.style.transform = "";
+        activeMagBtn = null;
+      }
+      if (magBtn) {
+        activeMagBtn = magBtn;
+        const rect = magBtn.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.18;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
+        magBtn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      }
+    };
+
+    const handleMouseLeave = () => {
+      if (activeCard) {
+        activeCard.style.transform = "";
+        activeCard = null;
+      }
+      if (activeMagBtn) {
+        activeMagBtn.style.transform = "";
+        activeMagBtn = null;
+      }
+    };
+
+    document.addEventListener("mousemove", handleMouseMove, { passive: true });
+    document.addEventListener("mouseleave", handleMouseLeave);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseleave", handleMouseLeave);
+    };
   }, []);
 
   // Escape closes modals
@@ -254,7 +355,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
     <>
       <CursorHalo />
 
-      {/* 1. MOBILE-FIRST HERO WITH 3D FLOATING LAPTOP */}
+      {/* 1. HERO SECTION — RESTORED EDITORIAL + 3D FLOATING LAPTOP */}
       <section id="hero" className="hero-ready relative overflow-hidden">
         <div className="relative z-10 mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-14 lg:px-8 lg:pt-16">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
@@ -264,45 +365,57 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                 className="hero-enter-top shimmer-eyebrow inline-block font-mono text-[11px] font-bold uppercase tracking-[0.16em]"
                 style={{ "--hero-delay": "0ms" } as React.CSSProperties}
               >
-                BS Mathematics @ IBA Karachi · Software Builder
+                STUDENT · BUILDER · CURIOUS BY NATURE
               </div>
 
               <h1
                 className="hero-enter-left display-hero mt-4 font-extrabold text-ink"
                 style={{ "--hero-delay": "60ms" } as React.CSSProperties}
               >
-                Websites, Apps &amp;{" "}
-                <span className="text-accent">AI Systems</span> Built Properly.
+                Learning.
+                <br />
+                <span className="text-accent">Building.</span>
+                <br />
+                Becoming.
               </h1>
 
               <p
-                className="hero-enter mt-4 max-w-[560px] text-base leading-relaxed text-copy sm:text-[1.05rem]"
+                className="hero-enter mt-5 max-w-[540px] text-base leading-relaxed text-copy sm:text-[1.05rem]"
                 style={{ "--hero-delay": "120ms" } as React.CSSProperties}
               >
-                I&apos;m <strong className="font-semibold text-ink">Muhammad Ibraheem (Abdaal)</strong>—building fast
-                business websites, Android app MVPs, practical AI automation, and online tuition (Class 1–12) with
-                honest scope and direct WhatsApp support.
+                I&apos;m <strong className="font-semibold text-ink">Muhammad Ibraheem (Abdaal)</strong> — an
+                undergraduate student at IBA Karachi building practical websites, Android apps, and AI systems. I like
+                understanding how systems work, then turning what I learn into software people actually use.
               </p>
 
               {/* Primary Mobile-Friendly 48px Touch Action Row */}
               <div
-                className="hero-enter-left mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3"
+                className="hero-enter-left mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3"
                 style={{ "--hero-delay": "180ms" } as React.CSSProperties}
               >
                 <Link
-                  href="/contact"
+                  href="#projects"
                   className="magnetic-btn glow-sweep inline-flex min-h-[48px] items-center gap-2 rounded-full bg-cta px-5 py-2.5 text-sm font-bold text-ctaInk transition-all hover:brightness-95"
+                >
+                  <span>View Projects</span>
+                  <ArrowDownRightIcon className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/contact"
+                  className="pill-action inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-borderStrong bg-panel px-5 py-2.5 text-sm font-semibold text-ink hover:border-accent hover:text-accent"
                 >
                   <span>Start a Project</span>
                   <ArrowUpRightIcon className="h-4 w-4" />
                 </Link>
-                <Link
-                  href="/services"
-                  className="pill-action inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-borderStrong bg-panel px-5 py-2.5 text-sm font-semibold text-ink hover:border-accent hover:text-accent"
+                <button
+                  id="openResumeBtn"
+                  type="button"
+                  onClick={() => setResumeOpen(true)}
+                  className="pill-action inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2.5 text-sm font-medium text-ink hover:border-accent hover:text-accent"
                 >
-                  <span>Explore Services</span>
-                  <ArrowDownRightIcon className="h-4 w-4" />
-                </Link>
+                  <FileTextIcon className="h-4 w-4" />
+                  <span>Resume</span>
+                </button>
                 <a
                   href={heroWhatsAppUrl}
                   target="_blank"
@@ -312,42 +425,86 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                   <WhatsappLogo size={17} weight="fill" style={{ color: "var(--accent)" }} aria-hidden="true" />
                   <span>WhatsApp</span>
                 </a>
-                <button
-                  id="openResumeBtn"
-                  type="button"
-                  onClick={() => setResumeOpen(true)}
-                  className="pill-action inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2.5 text-sm font-medium text-muted hover:border-accent hover:text-ink"
+                <a
+                  href={PROFILE.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pill-action inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2.5 text-sm font-medium text-muted hover:border-accent hover:text-ink"
                 >
-                  <FileTextIcon className="h-4 w-4" />
-                  <span>Resume</span>
-                </button>
+                  <GithubIcon className="h-4 w-4" />
+                  <span>GitHub</span>
+                </a>
+                <a
+                  href={PROFILE.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pill-action inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2.5 text-sm font-medium text-muted hover:border-accent hover:text-ink"
+                >
+                  <LinkedinIcon className="h-4 w-4" />
+                  <span>LinkedIn</span>
+                </a>
               </div>
             </div>
 
-            {/* Right Column: Interactive 3D Floating Laptop */}
+            {/* Right Column: Interactive 3D Floating Laptop + Editorial Stamp */}
             <div className="lg:col-span-5">
               <HeroLaptop3D />
+              <div className="hero-enter-right mt-4 border-l-2 border-line pl-4" style={{ "--hero-delay": "240ms" } as React.CSSProperties}>
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                  Karachi, Pakistan · 24.86° N
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-copy">
+                  Understand how it works first. Then build something people actually use.
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                  <a
+                    href={PROFILE.googleProfileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-muted transition-colors hover:text-accent"
+                  >
+                    <span>Google Profile</span>
+                    <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                  </a>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-accent">
+                    <span className="live-pulse-dot h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                    <span>Available for projects</span>
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* 4-Card Grounded Snapshot Strip */}
+          {/* 4-Card Grounded Snapshot Strip (DoubleBezel unified framing) */}
           <div className="mt-8 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-4">
-            <div className="rounded-xl border border-line bg-panel p-4 sm:p-5">
+            <DoubleBezel
+              className="hero-enter hero-stat-card"
+              innerClassName="p-4 sm:p-5"
+            >
               <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">Shipped Builds</div>
-              <div className="mt-1 text-base font-bold text-ink sm:text-lg">{projects.length} Real Projects</div>
-            </div>
-            <div className="rounded-xl border border-line bg-panel p-4 sm:p-5">
+              <div className="mt-1 text-base font-bold text-ink sm:text-lg">{projects.length} Featured Projects</div>
+            </DoubleBezel>
+            <DoubleBezel
+              className="hero-enter hero-stat-card"
+              innerClassName="p-4 sm:p-5"
+            >
               <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">University</div>
-              <div className="mt-1 text-base font-bold text-ink sm:text-lg">IBA Karachi · BS Math</div>
-            </div>
-            <div className="rounded-xl border border-line bg-panel p-4 sm:p-5">
-              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">Core Services</div>
-              <div className="mt-1 text-base font-bold text-ink sm:text-lg">Web, Apps &amp; AI</div>
-            </div>
-            <div className="rounded-xl border border-line bg-panel p-4 sm:p-5">
+              <div className="mt-1 text-base font-bold text-ink sm:text-lg">IBA Karachi (BS)</div>
+            </DoubleBezel>
+            <DoubleBezel
+              className="hero-enter hero-stat-card"
+              innerClassName="p-4 sm:p-5"
+            >
+              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">Focus</div>
+              <div className="mt-1 text-base font-bold text-ink sm:text-lg">AI Building &amp; Security</div>
+            </DoubleBezel>
+            <DoubleBezel
+              className="hero-enter hero-stat-card"
+              innerClassName="p-4 sm:p-5"
+            >
               <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">Initiative</div>
               <div className="mt-1 text-base font-bold text-ink sm:text-lg">Founder, TechForAll</div>
-            </div>
+            </DoubleBezel>
           </div>
         </div>
       </section>
@@ -366,23 +523,25 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
               href="/services"
               className="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs font-semibold text-accent hover:underline sm:text-sm"
             >
-              <span>Explore All 7 Services</span>
+              <span>Explore All {SERVICES_CATALOG.length} Services</span>
               <ArrowUpRightIcon className="h-4 w-4" />
             </Link>
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURED_HOME_SERVICES.map((svc) => {
+            {FEATURED_HOME_SERVICES.map((svc, idx) => {
               const waHref =
                 `https://wa.me/${PROFILE.whatsappDigits}?text=` +
                 encodeURIComponent(`Assalamualaikum Abdaal, I need ${svc.serviceKey}. Please share details.`);
               return (
-                <article
+                <DoubleBezel
                   key={svc.id}
-                  className="reveal flex flex-col justify-between rounded-2xl border border-line bg-panel p-5"
+                  className={`${idx % 2 === 0 ? "reveal-left" : "reveal-right"} spotlight-card h-full`}
+                  innerClassName="flex flex-col justify-between p-5"
                 >
                   <div>
-                    <h3 className="text-lg font-bold text-ink">{svc.shortTitle}</h3>
+                    <BezelIcon size="sm">{renderServiceIcon(svc.iconId)}</BezelIcon>
+                    <h3 className="mt-3.5 text-lg font-bold text-ink">{svc.shortTitle}</h3>
                     <p className="mt-1 font-mono text-[11px] text-accent">{svc.pricingNote}</p>
                     <p className="mt-2.5 text-sm leading-relaxed text-muted">{svc.description}</p>
                   </div>
@@ -405,7 +564,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                       </a>
                     )}
                   </div>
-                </article>
+                </DoubleBezel>
               );
             })}
           </div>
@@ -420,7 +579,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
               <div className="font-mono text-xs font-bold uppercase tracking-[0.15em] text-accent">
                 Selected Work
               </div>
-              <h2 className="display-section mt-2 font-extrabold text-ink">Verified builds in action.</h2>
+              <h2 className="display-section mt-2 font-extrabold text-ink">Shipped software in action.</h2>
             </div>
             <Link
               href="/work"
@@ -432,13 +591,14 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
           </div>
 
           <div id="projectsGrid" className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {featuredProjects.map((project) => {
+            {featuredProjects.map((project, idx) => {
               const primaryLink = getPrimaryLink(project);
               const isActiveStatus = project.status.startsWith("Active");
               return (
-                <article
+                <DoubleBezel
                   key={project.slug}
-                  className="reveal spotlight-card flex flex-col justify-between rounded-2xl border border-line bg-panel p-5 sm:p-6"
+                  className={`${idx % 2 === 0 ? "reveal-left" : "reveal-right"} spotlight-card h-full`}
+                  innerClassName="flex flex-col justify-between p-5 sm:p-6"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -514,14 +674,17 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                       </Link>
                     </div>
                   </div>
-                </article>
+                </DoubleBezel>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 4. COMPACT ABOUT & PROOF OVERVIEW (-> /about) */}
+      {/* 4. INTERACTIVE 60FPS PERSONAL JOURNEY TIMELINE */}
+      <InteractiveJourneyTimeline compact ctaHref="#contact" />
+
+      {/* 5. COMPACT ABOUT & PROOF OVERVIEW (-> /about) */}
       <section id="about" className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="reveal grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
@@ -530,11 +693,11 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                 About Muhammad Ibraheem
               </div>
               <h2 className="display-section mt-2 font-extrabold text-ink">
-                From rural Sindh to IBA Karachi—building useful software honestly.
+                From rural Sindh to IBA Karachi—building practical software.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-muted">
-                After earning a full merit scholarship at Akhuwat College Kasur, I joined IBA Karachi to study BS
-                Mathematics and founded TechForAll to bring tuition-free tech skills and community hardware access to
+                After earning a full merit scholarship at Akhuwat College Kasur, I joined IBA Karachi as an
+                undergraduate and founded TechForAll to bring fee-free tech skills and community hardware access to
                 youth across Sindh.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
@@ -558,32 +721,32 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
             </div>
 
             <div className="grid grid-cols-2 gap-3 lg:col-span-5">
-              <div className="rounded-xl border border-line bg-panel p-4">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-accent">Degree</div>
-                <div className="mt-1 text-sm font-bold text-ink">BS Mathematics</div>
-                <div className="mt-0.5 text-xs text-muted">IBA Karachi</div>
-              </div>
-              <div className="rounded-xl border border-line bg-panel p-4">
+              <DoubleBezel className="spotlight-card" innerClassName="p-4">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-accent">Education</div>
+                <div className="mt-1 text-sm font-bold text-ink">IBA Karachi</div>
+                <div className="mt-0.5 text-xs text-muted">Undergraduate (BS)</div>
+              </DoubleBezel>
+              <DoubleBezel className="spotlight-card" innerClassName="p-4">
                 <div className="font-mono text-[10px] uppercase tracking-wider text-accent">Foundation</div>
                 <div className="mt-1 text-sm font-bold text-ink">Akhuwat Merit</div>
                 <div className="mt-0.5 text-xs text-muted">ICS · Head Boy</div>
-              </div>
-              <div className="rounded-xl border border-line bg-panel p-4">
+              </DoubleBezel>
+              <DoubleBezel className="spotlight-card" innerClassName="p-4">
                 <div className="font-mono text-[10px] uppercase tracking-wider text-accent">Impact</div>
                 <div className="mt-1 text-sm font-bold text-ink">TechForAll</div>
                 <div className="mt-0.5 text-xs text-muted">Founder &amp; Ops</div>
-              </div>
-              <div className="rounded-xl border border-line bg-panel p-4">
+              </DoubleBezel>
+              <DoubleBezel className="spotlight-card" innerClassName="p-4">
                 <div className="font-mono text-[10px] uppercase tracking-wider text-accent">Pricing</div>
                 <div className="mt-1 text-sm font-bold text-ink">Clear in Writing</div>
                 <div className="mt-0.5 text-xs text-muted">No hidden fees</div>
-              </div>
+              </DoubleBezel>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. FAQ PREVIEW (-> /faq) */}
+      {/* 6. FAQ PREVIEW (-> /faq) */}
       <section id="faq" className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="reveal flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -608,7 +771,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
         </div>
       </section>
 
-      {/* 6. CONTACT & CONVERSION SECTION */}
+      {/* 7. CONTACT & CONVERSION SECTION */}
       <section id="contact" className="border-t border-line">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
@@ -673,7 +836,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
             </div>
 
             <div className="reveal lg:col-span-7">
-              <div className="spotlight-card rounded-2xl border border-line bg-panel p-5 sm:p-6">
+              <DoubleBezel className="spotlight-card" innerClassName="p-5 sm:p-6">
                 <h3 className="text-lg font-bold text-ink">Quick Inquiry Form</h3>
                 <p className="mt-1 text-xs text-muted">
                   Your number stays private. Replies are sent on WhatsApp or email.
@@ -839,7 +1002,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                     </button>
                   </div>
                 </form>
-              </div>
+              </DoubleBezel>
             </div>
           </div>
         </div>
@@ -1072,7 +1235,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
               <div className="border-b border-line pb-4">
                 <div className="text-lg font-extrabold tracking-tight">Muhammad Ibraheem (Abdaal)</div>
                 <div className="mt-1 text-muted">
-                  BS Mathematics @ IBA Karachi · Software &amp; AI Systems Builder · Founder, TechForAll
+                  Undergraduate @ IBA Karachi · Software &amp; AI Systems Builder · Founder, TechForAll
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-accent">
                   <span>{PROFILE.email}</span>
@@ -1086,8 +1249,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                 <h4 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-accent">Education</h4>
                 <ul className="space-y-2 text-copyStrong">
                   <li>
-                    <strong className="text-ink">IBA Karachi</strong> — BS Mathematics, School of Mathematics &amp;
-                    Computer Science (Aug 2026 – Present)
+                    <strong className="text-ink">IBA Karachi</strong> — Undergraduate Program (BS) (Aug 2026 – Present)
                   </li>
                   <li>
                     <strong className="text-ink">Akhuwat College Kasur</strong> — ICS, Full Merit Scholarship · Head Boy
@@ -1106,7 +1268,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                 </h4>
                 <ul className="space-y-2 text-copyStrong">
                   <li>
-                    <strong className="text-ink">TechForAll (Founder):</strong> Tuition-free tech access &amp; shared
+                    <strong className="text-ink">TechForAll (Founder):</strong> Fee-free tech access &amp; shared
                     community compute across Sindh alongside Lead Architect Anas Mujahid.
                   </li>
                   <li>
@@ -1118,7 +1280,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                     with deterministic rules, ML Kit OCR, Android Keystore AES-GCM, and ToneSynth alerts.
                   </li>
                   <li>
-                    <strong className="text-ink">StudyBuddy (Android, v1.0.1 APK):</strong> Floating math tutor overlay
+                    <strong className="text-ink">StudyBuddy (Android, v1.0.1 APK):</strong> Floating AI study overlay
                     using ML Kit OCR and Firebase AI Logic.
                   </li>
                   <li>

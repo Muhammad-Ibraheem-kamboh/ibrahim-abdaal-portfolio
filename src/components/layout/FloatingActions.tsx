@@ -11,8 +11,6 @@ function getContextualWhatsAppHref(pathname: string | null): string {
     msg = "Assalamualaikum Abdaal, I need Business Website Development. Please share price and timeline.";
   } else if (pathname?.includes("ai-automation")) {
     msg = "Assalamualaikum Abdaal, I am interested in AI Automation for my work. Please share details.";
-  } else if (pathname?.includes("online-tuition")) {
-    msg = "Assalamualaikum Abdaal, I want to book the free demo class for Online Tuition (Class 1-12).";
   } else if (pathname?.includes("cv-making")) {
     msg = "Assalamualaikum Abdaal, I need the CV Making Service. Please share what details you need.";
   } else if (pathname?.includes("vocal-isolation")) {

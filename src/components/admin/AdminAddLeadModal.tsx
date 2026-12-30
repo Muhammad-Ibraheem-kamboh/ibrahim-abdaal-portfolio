@@ -302,7 +302,7 @@ export function AdminAddLeadModal({
               minLength={5}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Client called for tuition Class 9 Math or shop website..."
+              placeholder="Client called regarding a business website or Android MVP..."
               className="mt-1.5 w-full rounded-xl border p-3 text-base outline-none sm:text-sm"
               style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
             />

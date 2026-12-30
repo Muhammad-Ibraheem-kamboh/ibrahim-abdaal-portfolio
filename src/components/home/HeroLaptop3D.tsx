@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { Code, Cpu, GraduationCap, ShieldCheck } from "@phosphor-icons/react";
+import { BezelIcon } from "@/components/ui/BezelIcon";
 
 export function HeroLaptop3D() {
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -29,7 +30,7 @@ export function HeroLaptop3D() {
       ref={stageRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      aria-label="Interactive 3D developer laptop illustration showing authentic builds"
+      aria-label="Interactive 3D developer laptop illustration showing shipped software"
       className="relative mx-auto w-full max-w-[440px] select-none px-1 py-6 sm:px-3 sm:py-10 lg:max-w-none"
       style={{ perspective: "1200px" }}
     >
@@ -46,19 +47,16 @@ export function HeroLaptop3D() {
       {/* Floating Capability Chip 1 (Safely positioned above left bezel corner) */}
       <div
         aria-hidden="true"
-        className="hero-float-chip pointer-events-none absolute left-0 top-0 z-20 hidden items-center gap-2 rounded-xl border px-3 py-1.5 shadow-lg backdrop-blur-md sm:inline-flex"
+        className="hero-float-chip pointer-events-none absolute left-0 top-0 z-20 hidden items-center gap-2.5 rounded-2xl border px-3 py-1.5 shadow-lg backdrop-blur-md sm:inline-flex"
         style={{
           borderColor: "var(--border-strong)",
           backgroundColor: "var(--glass-bg)",
           animationDelay: "0s",
         }}
       >
-        <span
-          className="flex h-6 w-6 items-center justify-center rounded-lg"
-          style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent)" }}
-        >
-          <Code size={14} weight="bold" />
-        </span>
+        <BezelIcon size="sm">
+          <Code size={15} weight="bold" />
+        </BezelIcon>
         <div className="leading-tight">
           <div className="text-[11px] font-bold" style={{ color: "var(--ink)" }}>
             Web &amp; Mobile MVPs
@@ -72,19 +70,16 @@ export function HeroLaptop3D() {
       {/* Floating Capability Chip 2 (Safely positioned above right bezel corner) */}
       <div
         aria-hidden="true"
-        className="hero-float-chip pointer-events-none absolute right-0 top-1 z-20 hidden items-center gap-2 rounded-xl border px-3 py-1.5 shadow-lg backdrop-blur-md sm:inline-flex"
+        className="hero-float-chip pointer-events-none absolute right-0 top-1 z-20 hidden items-center gap-2.5 rounded-2xl border px-3 py-1.5 shadow-lg backdrop-blur-md sm:inline-flex"
         style={{
           borderColor: "var(--border-strong)",
           backgroundColor: "var(--glass-bg)",
           animationDelay: "0.9s",
         }}
       >
-        <span
-          className="flex h-6 w-6 items-center justify-center rounded-lg"
-          style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent)" }}
-        >
-          <Cpu size={14} weight="bold" />
-        </span>
+        <BezelIcon size="sm">
+          <Cpu size={15} weight="bold" />
+        </BezelIcon>
         <div className="leading-tight">
           <div className="text-[11px] font-bold" style={{ color: "var(--ink)" }}>
             AI Systems &amp; Tools
@@ -118,7 +113,7 @@ export function HeroLaptop3D() {
             <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
           </div>
 
-          {/* Crisp Code & Studio Display (Clean short lines so nothing clips on 320px/375px) */}
+          {/* Crisp Code & Studio Display */}
           <div
             className="rounded-lg border p-3 sm:p-3.5"
             style={{
@@ -129,7 +124,7 @@ export function HeroLaptop3D() {
           >
             {/* Window Titlebar */}
             <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
-              <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+              <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
                 <span className="h-2 w-2 rounded-full bg-[#f87171]/80" />
                 <span className="h-2 w-2 rounded-full bg-[#fbbf24]/80" />
                 <span className="h-2 w-2 rounded-full bg-[#c8f169]/85" />
@@ -141,9 +136,9 @@ export function HeroLaptop3D() {
               <code>
                 <span className="text-[#8b9cf5]">const</span>{" "}
                 <span className="text-[#f1f0e9]">abdaal</span> = {"{\n"}
-                {"  "}role: <span className="text-[#c8f169]">&quot;BS Math @ IBA&quot;</span>,{"\n"}
+                {"  "}role: <span className="text-[#c8f169]">&quot;IBA Karachi · Builder&quot;</span>,{"\n"}
                 {"  "}builds: [<span className="text-[#c8f169]">&quot;TechForAll&quot;</span>,{" "}
-                <span className="text-[#c8f169]">&quot;MindPulse&quot;</span>],{"\n"}
+                <span className="text-[#c8f169]">&quot;Khabar&quot;</span>],{"\n"}
                 {"  "}focus: [<span className="text-[#f1f0e9]">&quot;Web&quot;</span>,{" "}
                 <span className="text-[#f1f0e9]">&quot;Apps&quot;</span>,{" "}
                 <span className="text-[#f1f0e9]">&quot;AI&quot;</span>],{"\n"}
@@ -184,28 +179,25 @@ export function HeroLaptop3D() {
         />
       </div>
 
-      {/* Floating Bottom-Left Card (Safely positioned below left edge of hinge on sm+) */}
+      {/* Floating Bottom-Left Card (sm+) */}
       <div
         aria-hidden="true"
-        className="hero-float-chip pointer-events-none absolute bottom-1 left-2 z-20 hidden items-center gap-2 rounded-xl border px-3 py-1.5 shadow-lg backdrop-blur-md sm:inline-flex"
+        className="hero-float-chip pointer-events-none absolute bottom-1 left-2 z-20 hidden items-center gap-2.5 rounded-2xl border px-3 py-1.5 shadow-lg backdrop-blur-md sm:inline-flex"
         style={{
           borderColor: "var(--border-strong)",
           backgroundColor: "var(--glass-bg)",
           animationDelay: "1.6s",
         }}
       >
-        <span
-          className="flex h-6 w-6 items-center justify-center rounded-lg"
-          style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent)" }}
-        >
-          <GraduationCap size={14} weight="bold" />
-        </span>
+        <BezelIcon size="sm">
+          <GraduationCap size={15} weight="bold" />
+        </BezelIcon>
         <div className="leading-tight">
           <div className="text-[11px] font-bold" style={{ color: "var(--ink)" }}>
             IBA Karachi
           </div>
           <div className="font-mono text-[10px]" style={{ color: "var(--ink-subtle)" }}>
-            BS Math · TechForAll
+            Undergrad · TechForAll
           </div>
         </div>
       </div>
@@ -231,7 +223,7 @@ export function HeroLaptop3D() {
           style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)", color: "var(--ink-muted)" }}
         >
           <ShieldCheck size={12} style={{ color: "var(--accent)" }} />
-          Honest Scope
+          Direct Support
         </span>
       </div>
     </div>

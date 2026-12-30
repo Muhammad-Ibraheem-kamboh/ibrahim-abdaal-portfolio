@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { PROFILE } from "@/data/profile";
+import { DoubleBezel } from "@/components/ui/DoubleBezel";
+import { BezelIcon } from "@/components/ui/BezelIcon";
+import { CheckCircle, Code, UsersThree } from "@phosphor-icons/react/dist/ssr";
 
 export function ServiceLanding({
   title,
@@ -43,55 +46,68 @@ export function ServiceLanding({
               {intro}
             </p>
 
-            <div className="mt-8 space-y-6">
-              <div
-                className="rounded-2xl border p-5 sm:p-6"
-                style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
-              >
-                <h2 className="text-lg font-bold sm:text-xl" style={{ color: "var(--ink)" }}>
-                  Who is this for?
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed sm:text-base" style={{ color: "var(--ink-muted)" }}>
-                  {who}
-                </p>
-              </div>
+            <div className="mt-8 space-y-5">
+              <DoubleBezel innerClassName="p-5 sm:p-6">
+                <div className="flex items-start gap-3.5">
+                  <BezelIcon size="sm">
+                    <UsersThree size={16} weight="bold" />
+                  </BezelIcon>
+                  <div>
+                    <h2 className="text-lg font-bold sm:text-xl" style={{ color: "var(--ink)" }}>
+                      Who is this for?
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed sm:text-base" style={{ color: "var(--ink-muted)" }}>
+                      {who}
+                    </p>
+                  </div>
+                </div>
+              </DoubleBezel>
 
-              <div
-                className="rounded-2xl border p-5 sm:p-6"
-                style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
-              >
-                <h2 className="text-lg font-bold sm:text-xl" style={{ color: "var(--ink)" }}>
-                  Real proof
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed sm:text-base" style={{ color: "var(--ink-muted)" }}>
-                  {proof} See{" "}
-                  <Link href="/work" className="underline" style={{ color: "var(--ink)" }}>
-                    real projects
-                  </Link>
-                  ,{" "}
-                  <Link href="/services" className="underline" style={{ color: "var(--ink)" }}>
-                    all services
-                  </Link>
-                  , and{" "}
-                  <Link href="/faq" className="underline" style={{ color: "var(--ink)" }}>
-                    ordering FAQ
-                  </Link>
-                  .
-                </p>
-              </div>
+              <DoubleBezel innerClassName="p-5 sm:p-6">
+                <div className="flex items-start gap-3.5">
+                  <BezelIcon size="sm">
+                    <Code size={16} weight="bold" />
+                  </BezelIcon>
+                  <div>
+                    <h2 className="text-lg font-bold sm:text-xl" style={{ color: "var(--ink)" }}>
+                      Shipped work &amp; background
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed sm:text-base" style={{ color: "var(--ink-muted)" }}>
+                      {proof} Explore{" "}
+                      <Link href="/work" className="underline" style={{ color: "var(--ink)" }}>
+                        shipped projects
+                      </Link>
+                      ,{" "}
+                      <Link href="/services" className="underline" style={{ color: "var(--ink)" }}>
+                        all services
+                      </Link>
+                      , and{" "}
+                      <Link href="/faq" className="underline" style={{ color: "var(--ink)" }}>
+                        ordering FAQ
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                </div>
+              </DoubleBezel>
 
-              <div
-                className="rounded-2xl border p-5 sm:p-6"
-                style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
-              >
-                <h2 className="text-lg font-bold sm:text-xl" style={{ color: "var(--ink)" }}>
-                  How to order
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed sm:text-base" style={{ color: "var(--ink-muted)" }}>
-                  Message on WhatsApp ({PROFILE.whatsappNumber}) with your need. Price and time are agreed in writing
-                  before work starts. New clients pay 50% advance by JazzCash or EasyPaisa, rest after delivery.
-                </p>
-              </div>
+              <DoubleBezel innerClassName="p-5 sm:p-6">
+                <div className="flex items-start gap-3.5">
+                  <BezelIcon size="sm">
+                    <CheckCircle size={16} weight="bold" />
+                  </BezelIcon>
+                  <div>
+                    <h2 className="text-lg font-bold sm:text-xl" style={{ color: "var(--ink)" }}>
+                      How to order
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed sm:text-base" style={{ color: "var(--ink-muted)" }}>
+                      Message on WhatsApp ({PROFILE.whatsappNumber}) with your need. Scope, price, and timeline are
+                      agreed in writing before work starts. New clients pay 50% advance via JazzCash or EasyPaisa, and
+                      the rest after delivery.
+                    </p>
+                  </div>
+                </div>
+              </DoubleBezel>
             </div>
 
             <div className="mt-8 flex flex-wrap gap-3">

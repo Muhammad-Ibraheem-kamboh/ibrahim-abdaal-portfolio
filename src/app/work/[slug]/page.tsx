@@ -386,39 +386,35 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         className="mt-16 grid grid-cols-1 gap-4 border-t pt-10 sm:grid-cols-2"
         style={{ borderColor: "var(--border)" }}
       >
-        <Link
-          href={`/work/${prev.slug}`}
-          className="group rounded-2xl border p-5 transition-colors hover:border-[var(--accent)]"
-          style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
-        >
-          <span className="inline-flex items-center gap-1.5 font-mono text-xs" style={{ color: "var(--ink-subtle)" }}>
-            <ArrowLeft size={14} aria-hidden="true" />
-            <span>Previous Case Study</span>
-          </span>
-          <p className="mt-2 font-display text-lg font-bold group-hover:text-[var(--accent)]" style={{ color: "var(--ink)" }}>
-            {prev.shortTitle}
-          </p>
-          <p className="mt-1 truncate text-xs" style={{ color: "var(--ink-muted)" }}>
-            {prev.categoryLabel}
-          </p>
-        </Link>
+        <DoubleBezel className="group h-full hover:-translate-y-0.5" innerClassName="p-5">
+          <Link href={`/work/${prev.slug}`} className="block">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs" style={{ color: "var(--ink-subtle)" }}>
+              <ArrowLeft size={14} aria-hidden="true" />
+              <span>Previous Case Study</span>
+            </span>
+            <p className="mt-2 font-display text-lg font-bold group-hover:text-[var(--accent)]" style={{ color: "var(--ink)" }}>
+              {prev.shortTitle}
+            </p>
+            <p className="mt-1 truncate text-xs" style={{ color: "var(--ink-muted)" }}>
+              {prev.categoryLabel}
+            </p>
+          </Link>
+        </DoubleBezel>
 
-        <Link
-          href={`/work/${next.slug}`}
-          className="group rounded-2xl border p-5 text-left transition-colors hover:border-[var(--accent)] sm:text-right"
-          style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
-        >
-          <span className="inline-flex items-center gap-1.5 font-mono text-xs sm:justify-end" style={{ color: "var(--ink-subtle)" }}>
-            <span>Next Case Study</span>
-            <ArrowRight size={14} aria-hidden="true" />
-          </span>
-          <p className="mt-2 font-display text-lg font-bold group-hover:text-[var(--accent)]" style={{ color: "var(--ink)" }}>
-            {next.shortTitle}
-          </p>
-          <p className="mt-1 truncate text-xs" style={{ color: "var(--ink-muted)" }}>
-            {next.categoryLabel}
-          </p>
-        </Link>
+        <DoubleBezel className="group h-full hover:-translate-y-0.5" innerClassName="p-5">
+          <Link href={`/work/${next.slug}`} className="block text-left sm:text-right">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs sm:justify-end" style={{ color: "var(--ink-subtle)" }}>
+              <span>Next Case Study</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </span>
+            <p className="mt-2 font-display text-lg font-bold group-hover:text-[var(--accent)]" style={{ color: "var(--ink)" }}>
+              {next.shortTitle}
+            </p>
+            <p className="mt-1 truncate text-xs" style={{ color: "var(--ink-muted)" }}>
+              {next.categoryLabel}
+            </p>
+          </Link>
+        </DoubleBezel>
       </nav>
     </article>
   );

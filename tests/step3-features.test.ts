@@ -12,6 +12,7 @@ import {
 } from "../src/lib/admin-crm.ts";
 import { FAQS_CATALOG, FEATURED_HOME_FAQS } from "../src/data/faqs.ts";
 import { FEATURED_HOME_SERVICES, SERVICES_CATALOG } from "../src/data/services.ts";
+import { SERVICE_OPTIONS } from "../src/lib/contact-client.ts";
 
 test("Overdue follow-up logic respects active statuses vs closed/spam/trash", () => {
   const todayPkt = "2026-12-30";
@@ -115,11 +116,25 @@ test("Overdue follow-up logic respects active statuses vs closed/spam/trash", ()
   );
 });
 
-test("Shared services and FAQ catalogs remain honest and map to real routes", () => {
+test("Shared services, FAQ catalogs, and public options remove tuition and map to real routes", () => {
   assert.ok(SERVICES_CATALOG.length >= 6);
   assert.equal(FEATURED_HOME_SERVICES.length, 4);
   assert.ok(FAQS_CATALOG.length >= 6);
   assert.equal(FEATURED_HOME_FAQS.length, 4);
+
+  // Tuition must NOT appear in any public service catalog, FAQ, or contact form option
+  assert.equal(
+    SERVICES_CATALOG.some((svc) => svc.id === "tuition" || /tuition/i.test(svc.name + svc.description)),
+    false
+  );
+  assert.equal(
+    FAQS_CATALOG.some((faq) => /tuition/i.test(faq.question + faq.answer + faq.category)),
+    false
+  );
+  assert.equal(
+    SERVICE_OPTIONS.some(([val, label]) => String(val) === "tuition" || /tuition/i.test(label)),
+    false
+  );
 
   const root = process.cwd();
   for (const svc of SERVICES_CATALOG) {
@@ -127,8 +142,6 @@ test("Shared services and FAQ catalogs remain honest and map to real routes", ()
       const routePage = path.join(root, "src", "app", svc.href.replace(/^\//, ""), "page.tsx");
       assert.equal(fs.existsSync(routePage), true, `Missing landing page route for ${svc.href}`);
     }
-    if (svc.id !== "tuition") {
-      assert.equal(/PKR\s*\d/i.test(svc.pricingNote), false, `Only tuition has fixed published PKR fee (${svc.id})`);
-    }
+    assert.equal(/PKR\s*\d/i.test(svc.pricingNote), false, `No unverified fixed PKR pricing (${svc.id})`);
   }
 });

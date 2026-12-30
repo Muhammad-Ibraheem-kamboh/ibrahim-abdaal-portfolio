@@ -46,8 +46,8 @@ export default function WorkPage() {
           </h1>
           <p className="mt-4 text-base leading-relaxed sm:text-lg" style={{ color: "var(--ink-muted)" }}>
             Filter by category, tier, or technical keyword via{" "}
-            <code className="font-mono text-sm">/api/v1/projects</code>. Every entry presents honest
-            MVP boundaries, verified release links, and architectural diagrams.
+            <code className="font-mono text-sm">/api/v1/projects</code>. Every entry presents verified
+            MVP boundaries, release links, and architectural diagrams.
           </p>
         </div>
       </Reveal>

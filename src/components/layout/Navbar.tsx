@@ -28,7 +28,6 @@ function getServerThemeSnapshot(): ThemeMode {
 const SERVICE_LANDING_ROUTES = new Set([
   "/website-development-karachi",
   "/ai-automation-pakistan",
-  "/online-tuition-pakistan",
   "/cv-making-service-pakistan",
   "/vocal-isolation-service",
 ]);

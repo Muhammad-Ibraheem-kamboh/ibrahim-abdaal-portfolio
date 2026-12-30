@@ -15,7 +15,7 @@ export function FaqAccordion({
   const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
   const [category, setCategory] = useState<string>("All");
 
-  const categories = ["All", "Ordering & Payment", "Services & Delivery", "Tuition & Support"];
+  const categories = ["All", "Ordering & Payment", "Services & Delivery", "Quality & Scope"];
   const visibleItems =
     showCategories && category !== "All"
       ? items.filter((item) => item.category === category)

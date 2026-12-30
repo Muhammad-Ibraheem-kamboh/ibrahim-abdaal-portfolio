@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { PROFILE } from "@/data/profile";
 import { DoubleBezel } from "@/components/ui/DoubleBezel";
+import { BezelIcon } from "@/components/ui/BezelIcon";
 import { Reveal } from "@/components/ui/Reveal";
 
 export function CapabilityMatrix() {
@@ -18,22 +19,21 @@ export function CapabilityMatrix() {
                 color: "var(--accent)",
               }}
             >
-              Zero Fake Skill Bars
+              Verified Capabilities
             </span>
             <h2
               id="capability-heading"
               className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-5xl"
               style={{ color: "var(--ink)" }}
             >
-              3-Tier Honest{" "}
+              3-Tier{" "}
               <span className="font-serif font-normal italic" style={{ color: "var(--accent)" }}>
                 Capability Matrix
               </span>
             </h2>
             <p className="mt-4 text-base leading-relaxed sm:text-lg" style={{ color: "var(--ink-muted)" }}>
-              Instead of arbitrary 95% progress bars, here is the exact split between what I write
-              from scratch, what I ship through structured AI-assisted engineering, and how I verify
-              every system before calling it done.
+              Instead of arbitrary percentage progress bars, here is the clear split between fundamentals I write from
+              scratch, stacks shipped through AI-assisted workflows, and quality practices used before release.
             </p>
           </div>
         </Reveal>
@@ -78,13 +78,7 @@ export function CapabilityMatrix() {
                         }}
                       >
                         {item.icon ? (
-                          <span
-                            className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border p-1"
-                            style={{
-                              borderColor: "var(--border)",
-                              backgroundColor: "#ffffff",
-                            }}
-                          >
+                          <BezelIcon size="sm" surface="light">
                             <Image
                               src={item.icon}
                               alt=""
@@ -92,7 +86,7 @@ export function CapabilityMatrix() {
                               height={18}
                               className="h-4 w-4 object-contain"
                             />
-                          </span>
+                          </BezelIcon>
                         ) : (
                           <span
                             className="mt-2 h-2 w-2 shrink-0 rounded-full"

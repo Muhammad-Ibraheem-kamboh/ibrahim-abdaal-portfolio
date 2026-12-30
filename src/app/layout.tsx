@@ -36,11 +36,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Ibrahim Abdaal (Muhammad Ibraheem) — Builder, Mathematician & Software Developer",
+    default: "Ibrahim Abdaal (Muhammad Ibraheem) — Software Developer & AI Systems Builder",
     template: "%s | Ibrahim Abdaal (Muhammad Ibraheem)",
   },
   description:
-    "Official portfolio of Ibrahim Abdaal (Muhammad Ibraheem) — BS Mathematics student at IBA Karachi, AI & software builder, defensive cybersecurity learner, and Founder of TechForAll.",
+    "Official portfolio of Ibrahim Abdaal (Muhammad Ibraheem) — undergraduate student at IBA Karachi building web applications, Android MVPs, and AI-powered systems, and Founder of TechForAll.",
   keywords: [
     "Ibrahim Abdaal",
     "Muhammad Ibraheem",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     "Ibraheem Kamboh",
     "Muhammad Ibraheem Abdaal",
     "IBA Karachi",
-    "BS Mathematics IBA Karachi",
+    "IBA Karachi Undergraduate",
     "TechForAll",
     "Khabar Android",
     "MindPulse AI",
@@ -58,10 +58,9 @@ export const metadata: Metadata = {
     "Secure Walkie",
     "Akhuwat College Kasur CMS",
     "Akhuwat College Kasur",
-    "AI Software Builder Pakistan",
+    "Software Developer Pakistan",
     "Website Development Pakistan",
     "AI Automation Services Pakistan",
-    "Online Tuition Pakistan",
   ],
   authors: [{ name: "Muhammad Ibraheem (Ibrahim Abdaal)", url: PROFILE.githubUrl }],
   creator: "Muhammad Ibraheem (Ibrahim Abdaal)",
@@ -84,9 +83,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Ibrahim Abdaal (Muhammad Ibraheem) — Builder & Software Developer",
+    title: "Ibrahim Abdaal (Muhammad Ibraheem) — Software Developer & AI Builder",
     description:
-      "BS Mathematics student at IBA Karachi turning real campus and community bottlenecks into working AI, Android, and systems software. Founder of TechForAll.",
+      "Undergraduate student at IBA Karachi turning real campus and community bottlenecks into working web, Android, and AI software. Founder of TechForAll.",
     url: "/",
     siteName: "Ibrahim Abdaal Portfolio",
     locale: "en_PK",
@@ -96,15 +95,15 @@ export const metadata: Metadata = {
         url: "/banners/og-1200x630.png",
         width: 1200,
         height: 630,
-        alt: "Ibrahim Abdaal (Muhammad Ibraheem) — Builder & Software Developer",
+        alt: "Ibrahim Abdaal (Muhammad Ibraheem) — Software Developer & AI Builder",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ibrahim Abdaal (Muhammad Ibraheem) — Builder & Developer",
+    title: "Ibrahim Abdaal (Muhammad Ibraheem) — Software Developer",
     description:
-      "BS Mathematics @ IBA Karachi · TechForAll Founder · AI, Android & Systems Builder",
+      "IBA Karachi Undergraduate · TechForAll Founder · Web, Android & AI Systems Builder",
     images: ["/banners/og-1200x630.png"],
   },
 };
@@ -124,9 +123,9 @@ const PERSON_JSON_LD = JSON.stringify({
         "Ibraheem Abdaal",
       ],
       url: SITE_URL,
-      jobTitle: "BS Mathematics Student & Software / AI Systems Builder",
+      jobTitle: "Software Developer & AI Systems Builder",
       description:
-        "BS Mathematics student at IBA Karachi exploring AI, software development, defensive cybersecurity, and mathematics, and Founder of TechForAll.",
+        "Undergraduate student at IBA Karachi building web applications, mobile MVPs, AI workflows, and defensive security tools, and Founder of TechForAll.",
       email: `mailto:${PROFILE.email}`,
       homeLocation: {
         "@type": "Place",
@@ -157,7 +156,7 @@ const PERSON_JSON_LD = JSON.stringify({
         "Artificial Intelligence",
         "Software Development",
         "Defensive Cybersecurity",
-        "Mathematics",
+        "Systems Architecture",
         "Next.js",
         "TypeScript",
         "Python",

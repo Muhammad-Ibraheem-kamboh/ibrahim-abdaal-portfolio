@@ -4,16 +4,17 @@ import { FAQS_CATALOG } from "@/data/faqs";
 import { PROFILE } from "@/data/profile";
 import { SITE_URL } from "@/lib/site-url";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
+import { DoubleBezel } from "@/components/ui/DoubleBezel";
 
 export const metadata: Metadata = {
   title: "FAQ — Services, Pricing & Ordering",
   description:
-    "Frequently asked questions about ordering websites, mobile apps, AI automation, CV making, and online tuition (Class 1-12, PKR 3,000/month) from Muhammad Ibraheem (Abdaal).",
+    "Questions and answers about ordering websites, mobile apps, AI automation, and CV services from Muhammad Ibraheem (Abdaal).",
   alternates: { canonical: "/faq" },
   openGraph: {
     title: "FAQ — Services, Pricing & Ordering | Abdaal.me",
     description:
-      "Clear answers on how projects are scoped, JazzCash/EasyPaisa 50% advance payment terms, online tuition, and timelines.",
+      "Clear answers on how projects are scoped, JazzCash/EasyPaisa 50% advance payment terms, timelines, and delivery.",
     url: "/faq",
     type: "website",
   },
@@ -62,18 +63,14 @@ export default function FaqPage() {
             </span>
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-            Honest details about how orders, payments, timelines, and online tuition work—written plainly with zero
-            hidden fees.
+            Clear details about how orders, payments, timelines, and project handovers work.
           </p>
 
           <div className="mt-10">
             <FaqAccordion items={FAQS_CATALOG} showCategories />
           </div>
 
-          <div
-            className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border p-6 sm:flex-row sm:items-center"
-            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--surface)" }}
-          >
+          <DoubleBezel className="mt-12" innerClassName="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div>
               <h2 className="font-display text-lg font-bold" style={{ color: "var(--ink)" }}>
                 Still have a specific question?
@@ -100,7 +97,7 @@ export default function FaqPage() {
                 Contact Form
               </Link>
             </div>
-          </div>
+          </DoubleBezel>
 
           <p className="mt-6 text-xs" style={{ color: "var(--ink-subtle)" }}>
             Canonical reference: <span className="font-mono">{SITE_URL}/faq</span>

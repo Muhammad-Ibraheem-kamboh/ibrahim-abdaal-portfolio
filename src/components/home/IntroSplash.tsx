@@ -12,7 +12,7 @@ const NAME_ACCENT = "(Abdaal.)";
 const FULL_NAME = `${NAME_PREFIX}${NAME_ACCENT}`;
 
 const INTRO_BADGES = [
-  { label: "Mathematics", tag: "λ", dirClass: "from-tl", floatDelay: "0s" },
+  { label: "IBA Karachi", tag: "λ", dirClass: "from-tl", floatDelay: "0s" },
   { label: "AI & Software", tag: "</>", dirClass: "from-tr", floatDelay: "0.35s" },
   { label: "Cybersecurity", tag: "◈", dirClass: "from-bl", floatDelay: "0.7s" },
   { label: "TechForAll", tag: "✦", dirClass: "from-br", floatDelay: "1.05s" },
@@ -237,7 +237,7 @@ export function IntroSplash({ onComplete }: { onComplete: () => void }) {
             showDetails ? "is-in" : ""
           }`}
         >
-          BS Mathematics student at IBA Karachi &amp; Founder of TechForAll — turning real campus and community
+          Undergraduate student at IBA Karachi &amp; Founder of TechForAll — turning real campus and community
           problems into working AI, software, and offline tools.
         </p>
 
