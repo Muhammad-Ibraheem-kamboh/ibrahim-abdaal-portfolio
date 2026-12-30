@@ -101,9 +101,12 @@ export function ServiceLanding({
                       How to order
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed sm:text-base" style={{ color: "var(--ink-muted)" }}>
-                      Message on WhatsApp ({PROFILE.whatsappNumber}) with your need. Scope, price, and timeline are
-                      agreed in writing before work starts. New clients pay 50% advance via JazzCash or EasyPaisa, and
-                      the rest after delivery.
+                      Message on WhatsApp ({PROFILE.whatsappNumber}) or email{" "}
+                      <a href={`mailto:${PROFILE.email}`} className="underline" style={{ color: "var(--ink)" }}>
+                        {PROFILE.email}
+                      </a>{" "}
+                      with your need. Scope, price, and timeline are agreed in writing before work starts. New clients
+                      pay 50% advance via JazzCash or EasyPaisa, and the rest after delivery.
                     </p>
                   </div>
                 </div>

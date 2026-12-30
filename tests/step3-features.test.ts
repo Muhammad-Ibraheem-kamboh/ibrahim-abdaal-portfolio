@@ -13,6 +13,8 @@ import {
 import { FAQS_CATALOG, FEATURED_HOME_FAQS } from "../src/data/faqs.ts";
 import { FEATURED_HOME_SERVICES, SERVICES_CATALOG } from "../src/data/services.ts";
 import { SERVICE_OPTIONS } from "../src/lib/contact-client.ts";
+import { PROFILE } from "../src/data/profile.ts";
+import { resolveAppwriteConfig } from "../src/lib/appwrite.ts";
 
 test("Overdue follow-up logic respects active statuses vs closed/spam/trash", () => {
   const todayPkt = "2026-12-30";
@@ -144,4 +146,7 @@ test("Shared services, FAQ catalogs, and public options remove tuition and map t
     }
     assert.equal(/PKR\s*\d/i.test(svc.pricingNote), false, `No unverified fixed PKR pricing (${svc.id})`);
   }
+
+  assert.equal(PROFILE.email, "contact@abdaal.me");
+  assert.equal(resolveAppwriteConfig({}).adminEmail, "alikamboh3543784@gmail.com");
 });

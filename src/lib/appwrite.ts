@@ -35,7 +35,7 @@ export function resolveAppwriteConfig(
     databaseId: env.APPWRITE_DATABASE_ID?.trim() || APPWRITE_DEFAULTS.databaseId,
     tableId: env.APPWRITE_LEADS_TABLE_ID?.trim() || APPWRITE_DEFAULTS.tableId,
     apiKey: env.APPWRITE_API_KEY?.trim() || null,
-    adminEmail: (env.ADMIN_EMAIL?.trim() || PROFILE.email).toLowerCase(),
+    adminEmail: (env.ADMIN_EMAIL?.trim() || PROFILE.adminEmail).toLowerCase(),
   };
 }
 

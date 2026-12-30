@@ -53,6 +53,12 @@ export function Footer() {
             Contact
           </Link>
           <a
+            href={`mailto:${PROFILE.email}`}
+            className="footer-link-glow min-h-[36px] inline-flex items-center font-mono hover:text-accent transition-colors"
+          >
+            {PROFILE.email}
+          </a>
+          <a
             href={PROFILE.githubUrl}
             target="_blank"
             rel="noopener noreferrer"

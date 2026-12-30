@@ -799,6 +799,13 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
 
               <div className="mt-4 flex flex-wrap gap-3 text-xs text-muted">
                 <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="inline-flex min-h-[36px] items-center font-mono hover:text-accent"
+                >
+                  {PROFILE.email}
+                </a>
+                <span className="self-center text-line">·</span>
+                <a
                   href={PROFILE.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -1227,7 +1234,9 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                   Undergraduate @ IBA Karachi · Software &amp; AI Systems Builder · Founder, TechForAll
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-accent">
-                  <span>{PROFILE.email}</span>
+                  <a href={`mailto:${PROFILE.email}`} className="underline hover:opacity-85">
+                    {PROFILE.email}
+                  </a>
                   <span>abdaal.me</span>
                   <span>github.com/Muhammad-Ibraheem-kamboh</span>
                   <span>linkedin.com/in/muhammad-ibraheem-cs</span>

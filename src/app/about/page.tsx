@@ -112,12 +112,22 @@ export default function AboutPage() {
                         Founder &amp; Operations Lead · TechForAll
                       </dd>
                     </div>
-                    <div>
+                    <div className="border-b pb-3" style={{ borderColor: "var(--border)" }}>
                       <dt className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
                         Development Focus
                       </dt>
                       <dd className="mt-1 font-medium" style={{ color: "var(--ink)" }}>
                         Websites, Android MVPs, AI Automation &amp; CVs
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
+                        Studio Email
+                      </dt>
+                      <dd className="mt-1 font-mono text-xs font-medium sm:text-sm" style={{ color: "var(--accent)" }}>
+                        <a href={`mailto:${PROFILE.email}`} className="underline hover:opacity-85">
+                          {PROFILE.email}
+                        </a>
                       </dd>
                     </div>
                   </dl>

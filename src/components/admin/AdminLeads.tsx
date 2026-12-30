@@ -67,7 +67,7 @@ function getServerTheme(): ThemeMode {
 const AUTO_REFRESH_INTERVAL_MS = 25_000;
 
 export function AdminLeads() {
-  const [email, setEmail] = useState<string>(PROFILE.email);
+  const [email, setEmail] = useState<string>(PROFILE.adminEmail);
   const [password, setPassword] = useState("");
   const [rememberSession, setRememberSession] = useState(true);
   const [auth, setAuth] = useState<AuthState>({ kind: "checking" });
@@ -531,7 +531,7 @@ export function AdminLeads() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={PROFILE.email}
+              placeholder={PROFILE.adminEmail}
               className="mt-2 min-h-[48px] w-full rounded-xl border px-3.5 py-2.5 text-base outline-none sm:text-sm"
               style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
             />

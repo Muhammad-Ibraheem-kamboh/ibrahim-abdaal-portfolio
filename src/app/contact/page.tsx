@@ -48,8 +48,11 @@ export default function ContactPage() {
             </span>
           </h1>
           <p className="mt-4 text-base leading-relaxed sm:text-lg" style={{ color: "var(--ink-muted)" }}>
-            Copy my IBA email directly for the fastest reply, explore my public repositories on
-            GitHub, or send a structured inquiry below.
+            Reach me directly at{" "}
+            <a href={`mailto:${PROFILE.email}`} className="underline" style={{ color: "var(--ink)" }}>
+              {PROFILE.email}
+            </a>{" "}
+            for the fastest reply, explore my public repositories on GitHub, or send a structured inquiry below.
           </p>
         </div>
       </Reveal>
@@ -67,8 +70,20 @@ export default function ContactPage() {
               <p className="mt-1 text-sm" style={{ color: "var(--ink-muted)" }}>
                 Best for collaborations, TechForAll partnerships, or engineering conversations.
               </p>
-              <div className="mt-4">
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
                 <CopyEmailPill />
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs font-medium transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  style={{
+                    borderColor: "var(--border-strong)",
+                    backgroundColor: "var(--surface)",
+                    color: "var(--ink)",
+                  }}
+                >
+                  <span>Open Mail</span>
+                  <ArrowUpRight size={14} weight="light" aria-hidden="true" />
+                </a>
               </div>
             </DoubleBezel>
           </Reveal>

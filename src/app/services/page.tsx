@@ -103,7 +103,11 @@ export default function ServicesPage() {
             </h1>
             <p className="mt-5 text-base leading-relaxed sm:text-lg" style={{ color: "var(--ink-muted)" }}>
               I build responsive websites, Android MVPs, and practical AI workflows for startups, local businesses, and
-              individuals—with scope and delivery agreed clearly in writing and direct communication on WhatsApp. See{" "}
+              individuals—with scope and delivery agreed clearly in writing via WhatsApp or{" "}
+              <a href={`mailto:${PROFILE.email}`} className="underline" style={{ color: "var(--ink)" }}>
+                {PROFILE.email}
+              </a>
+              . See{" "}
               <Link href="/work" className="underline" style={{ color: "var(--ink)" }}>
                 shipped projects
               </Link>{" "}
