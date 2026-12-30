@@ -1332,4 +1332,36 @@ body {
   .cursor-halo {
     display: none !important;
   }
+  .hero-laptop-float,
+  .hero-float-chip {
+    animation: none !important;
+  }
+}
+
+@keyframes laptopFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes chipFloatGentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.hero-laptop-float {
+  animation: laptopFloatSlow 6s ease-in-out infinite;
+}
+
+.hero-float-chip {
+  animation: chipFloatGentle 4.8s ease-in-out infinite;
 }

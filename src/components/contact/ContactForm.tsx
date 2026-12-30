@@ -268,7 +268,7 @@ export function ContactForm() {
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Bilal Ahmed"
               aria-invalid={Boolean(getFieldError("name"))}
-              className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors"
+              className="scroll-mt-24 mt-2 min-h-[48px] w-full rounded-xl border px-3.5 py-2.5 text-base outline-none transition-colors sm:min-h-[46px] sm:text-sm"
               style={{
                 borderColor: getFieldError("name") ? "var(--status-danger)" : "var(--border-strong)",
                 backgroundColor: "var(--bg-recessed)",
@@ -295,7 +295,7 @@ export function ContactForm() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@domain.com"
               aria-invalid={Boolean(getFieldError("email"))}
-              className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors"
+              className="scroll-mt-24 mt-2 min-h-[48px] w-full rounded-xl border px-3.5 py-2.5 text-base outline-none transition-colors sm:min-h-[46px] sm:text-sm"
               style={{
                 borderColor: getFieldError("email") ? "var(--status-danger)" : "var(--border-strong)",
                 backgroundColor: "var(--bg-recessed)",
@@ -326,7 +326,7 @@ export function ContactForm() {
               onChange={(e) => setWhatsapp(e.target.value)}
               placeholder="03001234567"
               aria-invalid={Boolean(getFieldError("whatsapp"))}
-              className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors"
+              className="scroll-mt-24 mt-2 min-h-[48px] w-full rounded-xl border px-3.5 py-2.5 text-base outline-none transition-colors sm:min-h-[46px] sm:text-sm"
               style={{
                 borderColor: getFieldError("whatsapp") ? "var(--status-danger)" : "var(--border-strong)",
                 backgroundColor: "var(--bg-recessed)",
@@ -349,7 +349,7 @@ export function ContactForm() {
               name="service"
               value={service}
               onChange={(e) => setService(e.target.value)}
-              className="mt-2 min-h-[46px] w-full cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm outline-none"
+              className="scroll-mt-24 mt-2 min-h-[48px] w-full cursor-pointer rounded-xl border px-3.5 py-2.5 text-base outline-none sm:min-h-[46px] sm:text-sm"
               style={{
                 borderColor: "var(--border-strong)",
                 backgroundColor: "var(--bg-recessed)",
@@ -374,7 +374,7 @@ export function ContactForm() {
             value={budget}
             onChange={(e) => setBudget(e.target.value)}
             placeholder="For example: PKR 20,000"
-            className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors"
+            className="scroll-mt-24 mt-2 min-h-[48px] w-full rounded-xl border px-3.5 py-2.5 text-base outline-none transition-colors sm:min-h-[46px] sm:text-sm"
             style={{
               borderColor: "var(--border-strong)",
               backgroundColor: "var(--bg-recessed)",
@@ -396,7 +396,7 @@ export function ContactForm() {
               value={organization}
               onChange={(e) => setOrganization(e.target.value)}
               placeholder="IBA Karachi, TechForAll, etc."
-              className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition-colors"
+              className="scroll-mt-24 mt-2 min-h-[48px] w-full rounded-xl border px-3.5 py-2.5 text-base outline-none transition-colors sm:min-h-[46px] sm:text-sm"
               style={{
                 borderColor: "var(--border-strong)",
                 backgroundColor: "var(--bg-recessed)",
@@ -414,7 +414,7 @@ export function ContactForm() {
               name="topic"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              className="mt-2 min-h-[46px] w-full cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm outline-none"
+              className="scroll-mt-24 mt-2 min-h-[48px] w-full cursor-pointer rounded-xl border px-3.5 py-2.5 text-base outline-none sm:min-h-[46px] sm:text-sm"
               style={{
                 borderColor: "var(--border-strong)",
                 backgroundColor: "var(--bg-recessed)",
@@ -466,7 +466,7 @@ export function ContactForm() {
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Tell me in easy words: what do you need, and by when?"
             aria-invalid={Boolean(getFieldError("message"))}
-            className="mt-2 w-full rounded-xl border px-3.5 py-3 text-sm leading-relaxed outline-none transition-colors"
+            className="scroll-mt-24 mt-2 w-full rounded-xl border px-3.5 py-3 text-base leading-relaxed outline-none transition-colors sm:text-sm"
             style={{
               borderColor: getFieldError("message") ? "var(--status-danger)" : "var(--border-strong)",
               backgroundColor: "var(--bg-recessed)",

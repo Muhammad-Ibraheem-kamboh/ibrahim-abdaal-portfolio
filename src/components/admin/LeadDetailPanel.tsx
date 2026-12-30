@@ -2,20 +2,25 @@
 
 import React, { useState } from "react";
 import {
+  ArrowCounterClockwise,
   CalendarBlank,
   Check,
   CheckCircle,
   Copy,
   EnvelopeSimple,
+  Prohibit,
   Trash,
+  WarningCircle,
   WhatsappLogo,
   X,
 } from "@phosphor-icons/react";
 import {
-  LEAD_STATUSES,
+  ACTIVE_LEAD_STATUSES,
   LEAD_STATUS_META,
   SERVICE_LABELS_CRM,
   buildPoliteWhatsAppReplyUrl,
+  getDaysOverdue,
+  isLeadOverdue,
   normalizeLeadStatus,
   type LeadRecord,
   type LeadStatus,
@@ -26,9 +31,9 @@ interface LeadDetailPanelProps {
   todayPkt: string;
   busy: boolean;
   onClose: () => void;
-  onStatusChange: (leadId: string, nextStatus: LeadStatus) => Promise<void>;
+  onStatusChange: (leadId: string, nextStatus: LeadStatus, undoLabel?: string) => Promise<void>;
   onSaveNotesAndFollowUp: (leadId: string, notes: string, followUpAt: string) => Promise<boolean>;
-  onDelete: (leadId: string) => Promise<boolean>;
+  onPermanentDelete: (leadId: string) => Promise<boolean>;
 }
 
 export function statusBadgeStyle(status: LeadStatus): React.CSSProperties {
@@ -55,20 +60,23 @@ export function LeadDetailPanel({
   onClose,
   onStatusChange,
   onSaveNotesAndFollowUp,
-  onDelete,
+  onPermanentDelete,
 }: LeadDetailPanelProps) {
   const [notes, setNotes] = useState(lead.notes ?? "");
   const [followUpAt, setFollowUpAt] = useState(lead.followUpAt ?? "");
   const [copiedPhone, setCopiedPhone] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmPermanentDelete, setConfirmPermanentDelete] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<"save" | "delete" | null>(null);
 
   const currentStatus = normalizeLeadStatus(lead.status);
+  const isArchivedView = currentStatus === "spam" || currentStatus === "trash";
   const serviceLabel = SERVICE_LABELS_CRM[lead.service] ?? lead.service;
   const waUrl = buildPoliteWhatsAppReplyUrl(lead);
   const hasPhone = Boolean(lead.whatsapp && lead.whatsapp !== "not-provided");
   const isDirty = notes !== (lead.notes ?? "") || followUpAt !== (lead.followUpAt ?? "");
+  const overdue = isLeadOverdue(lead, todayPkt);
+  const daysOverdue = overdue ? getDaysOverdue(lead.followUpAt, todayPkt) : 0;
 
   const handleCopyPhone = async () => {
     if (!hasPhone) return;
@@ -77,7 +85,7 @@ export function LeadDetailPanel({
       setCopiedPhone(true);
       window.setTimeout(() => setCopiedPhone(false), 1800);
     } catch {
-      // Fallback ignored gracefully
+      // Clipboard blocked
     }
   };
 
@@ -95,10 +103,10 @@ export function LeadDetailPanel({
     }
   };
 
-  const handleConfirmDelete = async () => {
+  const handlePermanentDeleteConfirm = async () => {
     setPendingAction("delete");
     try {
-      await onDelete(lead.$id);
+      await onPermanentDelete(lead.$id);
     } finally {
       setPendingAction(null);
     }
@@ -114,14 +122,14 @@ export function LeadDetailPanel({
 
   return (
     <div
-      className="rounded-2xl border p-5 sm:p-6"
+      className="rounded-2xl border p-4 sm:p-6"
       style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--surface)" }}
       aria-label={`Details for ${lead.name}`}
     >
       {/* Top Header */}
       <div className="flex items-start justify-between gap-3 border-b pb-4" style={{ borderColor: "var(--border)" }}>
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span
               className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider"
               style={statusBadgeStyle(currentStatus)}
@@ -134,6 +142,15 @@ export function LeadDetailPanel({
             >
               {serviceLabel}
             </span>
+            {overdue && (
+              <span
+                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold"
+                style={{ borderColor: "var(--status-danger)", color: "var(--status-danger)" }}
+              >
+                <WarningCircle size={12} weight="bold" />
+                Overdue ({daysOverdue}d)
+              </span>
+            )}
             {lead.budget && (
               <span
                 className="inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10px]"
@@ -143,12 +160,12 @@ export function LeadDetailPanel({
               </span>
             )}
           </div>
-          <h2 className="mt-2 break-words font-display text-2xl font-bold" style={{ color: "var(--ink)" }}>
+          <h2 className="mt-2 break-words font-display text-xl font-bold sm:text-2xl" style={{ color: "var(--ink)" }}>
             {lead.name}
           </h2>
           <p className="mt-1 font-mono text-[11px]" style={{ color: "var(--ink-subtle)" }}>
             {new Date(lead.$createdAt).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })} PKT · Source:{" "}
-            {lead.source ?? "abdaal.me"} · ID: {lead.$id}
+            {lead.source ?? "abdaal.me"}
           </p>
         </div>
 
@@ -156,7 +173,7 @@ export function LeadDetailPanel({
           type="button"
           onClick={onClose}
           aria-label="Close lead details"
-          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border"
+          className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border"
           style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
         >
           <X size={16} />
@@ -170,17 +187,22 @@ export function LeadDetailPanel({
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold"
+            onClick={() => {
+              if (currentStatus === "new") {
+                void onStatusChange(lead.$id, "contacted");
+              }
+            }}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
             style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
           >
-            <WhatsappLogo size={15} weight="bold" />
+            <WhatsappLogo size={16} weight="bold" />
             WhatsApp Reply
           </a>
         )}
         {mailtoHref && (
           <a
             href={mailtoHref}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold"
             style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
           >
             <EnvelopeSimple size={15} />
@@ -191,11 +213,11 @@ export function LeadDetailPanel({
           <button
             type="button"
             onClick={() => void handleCopyPhone()}
-            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 font-mono text-xs"
             style={{ borderColor: "var(--border)", color: "var(--ink)" }}
           >
             {copiedPhone ? <Check size={14} style={{ color: "var(--status-success)" }} /> : <Copy size={14} />}
-            {copiedPhone ? "Copied!" : lead.whatsapp}
+            {copiedPhone ? "Copied Number" : `Copy ${lead.whatsapp}`}
           </button>
         )}
         {currentStatus === "new" && (
@@ -203,7 +225,7 @@ export function LeadDetailPanel({
             type="button"
             disabled={busy}
             onClick={() => void onStatusChange(lead.$id, "contacted")}
-            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
             style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
           >
             <CheckCircle size={15} />
@@ -218,18 +240,20 @@ export function LeadDetailPanel({
           Pipeline Stage (1-click save)
         </p>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {LEAD_STATUSES.map((st) => {
+          {ACTIVE_LEAD_STATUSES.map((st) => {
             const active = st === currentStatus;
+            const hint = LEAD_STATUS_META[st].hint;
             return (
               <button
                 key={st}
                 type="button"
                 disabled={busy}
+                title={hint}
                 aria-pressed={active}
                 onClick={() => {
                   if (!active) void onStatusChange(lead.$id, st);
                 }}
-                className="cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] font-medium transition-colors disabled:opacity-50"
+                className="min-h-[38px] cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-medium transition-colors disabled:opacity-50"
                 style={
                   active
                     ? { backgroundColor: "var(--accent)", borderColor: "var(--accent)", color: "var(--accent-ink)" }
@@ -241,6 +265,11 @@ export function LeadDetailPanel({
             );
           })}
         </div>
+        {currentStatus === "closed" && (
+          <p className="mt-2 font-mono text-[11px]" style={{ color: "var(--ink-subtle)" }}>
+            Closed: Finished or archived without winning or losing.
+          </p>
+        )}
       </div>
 
       {/* Full Message */}
@@ -272,11 +301,11 @@ export function LeadDetailPanel({
             <CalendarBlank size={13} />
             Follow-Up Date
           </label>
-          <div className="flex gap-2">
+          <div className="flex gap-3">
             <button
               type="button"
               onClick={() => setFollowUpAt(todayPkt)}
-              className="cursor-pointer font-mono text-[11px] underline"
+              className="min-h-[32px] cursor-pointer font-mono text-[11px] underline"
               style={{ color: "var(--accent)" }}
             >
               Set Today
@@ -285,7 +314,7 @@ export function LeadDetailPanel({
               <button
                 type="button"
                 onClick={() => setFollowUpAt("")}
-                className="cursor-pointer font-mono text-[11px] underline"
+                className="min-h-[32px] cursor-pointer font-mono text-[11px] underline"
                 style={{ color: "var(--ink-subtle)" }}
               >
                 Clear
@@ -298,7 +327,7 @@ export function LeadDetailPanel({
           type="date"
           value={followUpAt}
           onChange={(e) => setFollowUpAt(e.target.value)}
-          className="min-h-[42px] w-full rounded-xl border px-3 py-2 font-mono text-xs outline-none"
+          className="min-h-[46px] w-full rounded-xl border px-3 py-2 font-mono text-sm outline-none"
           style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
         />
 
@@ -317,12 +346,12 @@ export function LeadDetailPanel({
           </div>
           <textarea
             id="lead-notes"
-            rows={4}
+            rows={3}
             maxLength={1200}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Quote amount shared, JazzCash 50% advance status, project requirements..."
-            className="mt-1.5 w-full rounded-xl border p-3 text-sm outline-none"
+            placeholder="Quote shared, 50% JazzCash advance status, follow-up notes..."
+            className="mt-1.5 w-full rounded-xl border p-3 text-base outline-none sm:text-sm"
             style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
           />
         </div>
@@ -331,7 +360,7 @@ export function LeadDetailPanel({
           <button
             type="submit"
             disabled={busy || !isDirty}
-            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full px-5 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-5 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50"
             style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
           >
             {pendingAction === "save" ? "Saving..." : "Save Note & Follow-Up"}
@@ -344,47 +373,89 @@ export function LeadDetailPanel({
         </div>
       </form>
 
-      {/* Danger Zone */}
-      <div className="mt-6 border-t pt-4" style={{ borderColor: "var(--border)" }}>
-        {!confirmDelete ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setConfirmDelete(true)}
-            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs disabled:opacity-50"
-            style={{ borderColor: "var(--status-danger)", color: "var(--status-danger)" }}
-          >
-            <Trash size={14} />
-            Delete / Spam
-          </button>
+      {/* Moderation & Recovery: Separate Spam vs Soft-Delete Trash vs Permanent Delete */}
+      <div className="mt-6 space-y-3 border-t pt-4" style={{ borderColor: "var(--border)" }}>
+        {!isArchivedView ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void onStatusChange(lead.$id, "spam", `Marked "${lead.name}" as Spam`)}
+              className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs disabled:opacity-50"
+              style={{ borderColor: "var(--border-strong)", color: "var(--ink-muted)" }}
+            >
+              <Prohibit size={14} />
+              Mark Spam
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void onStatusChange(lead.$id, "trash", `Moved "${lead.name}" to Trash`)}
+              className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs disabled:opacity-50"
+              style={{ borderColor: "var(--status-danger)", color: "var(--status-danger)" }}
+            >
+              <Trash size={14} />
+              Move to Trash
+            </button>
+          </div>
         ) : (
-          <div
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3"
-            style={{ borderColor: "var(--status-danger)", backgroundColor: "var(--bg-recessed)" }}
-          >
-            <p className="text-xs font-medium" style={{ color: "var(--ink)" }}>
-              Delete this lead permanently?
-            </p>
-            <div className="flex gap-2">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void handleConfirmDelete()}
-                className="cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold disabled:opacity-50"
-                style={{ backgroundColor: "var(--status-danger)", color: "#ffffff" }}
+                onClick={() => void onStatusChange(lead.$id, "new", `Restored "${lead.name}" to Active`)}
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold disabled:opacity-50"
+                style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
               >
-                {pendingAction === "delete" ? "Deleting..." : "Confirm Delete"}
+                <ArrowCounterClockwise size={15} weight="bold" />
+                Restore to Active
               </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setConfirmDelete(false)}
-                className="cursor-pointer rounded-full border px-3 py-1.5 text-xs"
-                style={{ borderColor: "var(--border)", color: "var(--ink)" }}
-              >
-                Cancel
-              </button>
+
+              {!confirmPermanentDelete && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setConfirmPermanentDelete(true)}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs disabled:opacity-50"
+                  style={{ borderColor: "var(--status-danger)", color: "var(--status-danger)" }}
+                >
+                  <Trash size={14} />
+                  Delete Forever
+                </button>
+              )}
             </div>
+
+            {confirmPermanentDelete && (
+              <div
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3"
+                style={{ borderColor: "var(--status-danger)", backgroundColor: "var(--bg-recessed)" }}
+              >
+                <p className="text-xs font-medium" style={{ color: "var(--ink)" }}>
+                  Permanently remove this record from Appwrite? Cannot be undone.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void handlePermanentDeleteConfirm()}
+                    className="min-h-[38px] cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold disabled:opacity-50"
+                    style={{ backgroundColor: "var(--status-danger)", color: "#ffffff" }}
+                  >
+                    {pendingAction === "delete" ? "Deleting..." : "Confirm Permanent Delete"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setConfirmPermanentDelete(false)}
+                    className="min-h-[38px] cursor-pointer rounded-full border px-3 py-1.5 text-xs"
+                    style={{ borderColor: "var(--border)", color: "var(--ink)" }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

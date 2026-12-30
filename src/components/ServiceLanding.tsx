@@ -19,57 +19,95 @@ export function ServiceLanding({
     encodeURIComponent("Assalamualaikum Abdaal, I need " + service + ". Please share price and time.");
 
   return (
-    <div className="pb-12">
-      <section className="border-b py-16 sm:py-24" style={{ borderColor: "var(--border)" }}>
+    <div className="pb-14">
+      <section className="border-b py-12 sm:py-20" style={{ borderColor: "var(--border)" }}>
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl" style={{ color: "var(--ink)" }}>
+            <span
+              className="inline-block rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em]"
+              style={{
+                borderColor: "var(--border)",
+                backgroundColor: "var(--surface)",
+                color: "var(--accent)",
+              }}
+            >
+              Service Overview
+            </span>
+            <h1
+              className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-5xl"
+              style={{ color: "var(--ink)" }}
+            >
               {title}
             </h1>
-            <p className="mt-6 text-base leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+            <p className="mt-5 text-base leading-relaxed sm:text-lg" style={{ color: "var(--ink-muted)" }}>
               {intro}
             </p>
-            <h2 className="mt-10 text-2xl font-bold" style={{ color: "var(--ink)" }}>
-              Who is this for?
-            </h2>
-            <p className="mt-3 leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              {who}
-            </p>
-            <h2 className="mt-10 text-2xl font-bold" style={{ color: "var(--ink)" }}>
-              Real proof
-            </h2>
-            <p className="mt-3 leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              {proof} See{" "}
-              <Link href="/work" className="underline">
-                real projects
-              </Link>{" "}
-              and{" "}
-              <Link href="/services" className="underline">
-                all services
-              </Link>
-              .
-            </p>
-            <h2 className="mt-10 text-2xl font-bold" style={{ color: "var(--ink)" }}>
-              How to order
-            </h2>
-            <p className="mt-3 leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              Message on WhatsApp ({PROFILE.whatsappNumber}) with your need. Price and time are agreed in writing
-              before work starts. New clients pay 50% advance by JazzCash or EasyPaisa, rest after delivery.
-            </p>
+
+            <div className="mt-8 space-y-6">
+              <div
+                className="rounded-2xl border p-5 sm:p-6"
+                style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
+              >
+                <h2 className="text-lg font-bold sm:text-xl" style={{ color: "var(--ink)" }}>
+                  Who is this for?
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed sm:text-base" style={{ color: "var(--ink-muted)" }}>
+                  {who}
+                </p>
+              </div>
+
+              <div
+                className="rounded-2xl border p-5 sm:p-6"
+                style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
+              >
+                <h2 className="text-lg font-bold sm:text-xl" style={{ color: "var(--ink)" }}>
+                  Real proof
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed sm:text-base" style={{ color: "var(--ink-muted)" }}>
+                  {proof} See{" "}
+                  <Link href="/work" className="underline" style={{ color: "var(--ink)" }}>
+                    real projects
+                  </Link>
+                  ,{" "}
+                  <Link href="/services" className="underline" style={{ color: "var(--ink)" }}>
+                    all services
+                  </Link>
+                  , and{" "}
+                  <Link href="/faq" className="underline" style={{ color: "var(--ink)" }}>
+                    ordering FAQ
+                  </Link>
+                  .
+                </p>
+              </div>
+
+              <div
+                className="rounded-2xl border p-5 sm:p-6"
+                style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
+              >
+                <h2 className="text-lg font-bold sm:text-xl" style={{ color: "var(--ink)" }}>
+                  How to order
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed sm:text-base" style={{ color: "var(--ink-muted)" }}>
+                  Message on WhatsApp ({PROFILE.whatsappNumber}) with your need. Price and time are agreed in writing
+                  before work starts. New clients pay 50% advance by JazzCash or EasyPaisa, rest after delivery.
+                </p>
+              </div>
+            </div>
+
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href={wa}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-full px-6 py-3 font-bold"
+                className="inline-flex min-h-[48px] items-center rounded-full px-6 py-3 text-sm font-bold"
                 style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
               >
                 Order on WhatsApp
               </a>
               <Link
                 href="/contact"
-                className="rounded-full border px-6 py-3 font-bold"
-                style={{ borderColor: "var(--border)", color: "var(--ink)" }}
+                className="inline-flex min-h-[48px] items-center rounded-full border px-6 py-3 text-sm font-bold"
+                style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
               >
                 Contact Form
               </Link>

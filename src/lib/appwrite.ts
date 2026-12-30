@@ -47,6 +47,8 @@ export interface LeadInput {
   service: string;
   budget: string;
   message: string;
+  status?: LeadStatus;
+  source?: string;
 }
 
 /** Loose WhatsApp validation: Pakistan local (03xx) or international (+...). */
@@ -78,8 +80,8 @@ export function buildLeadRowPayload(payload: LeadInput, rowId: string) {
       service: payload.service,
       ...(payload.budget ? { budget: payload.budget } : {}),
       message,
-      status: "new",
-      source: "abdaal.me",
+      status: payload.status ?? "new",
+      source: payload.source ?? "abdaal.me",
     },
     permissions: [] as string[],
   };

@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
+import { SiteShell } from "@/components/layout/SiteShell";
 import { SITE_URL } from "@/lib/site-url";
 import { PROFILE } from "@/data/profile";
 
@@ -212,13 +211,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <div className="relative flex min-h-screen flex-col">
-          <Navbar />
-          <main id="main-content" className="flex-1 pt-[74px] sm:pt-[82px]">
-            {children}
-          </main>
-          <Footer />
-        </div>
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );
