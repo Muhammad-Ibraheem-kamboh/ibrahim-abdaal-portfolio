@@ -23,8 +23,8 @@ import { CursorHalo } from "./CursorHalo";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { DoubleBezel } from "@/components/ui/DoubleBezel";
 import { BezelIcon } from "@/components/ui/BezelIcon";
+import { SectionTimelineGrid } from "@/components/ui/SectionTimelineGrid";
 import {
-  ArrowDownRightIcon,
   ArrowUpRightIcon,
   CheckCircle2Icon,
   ClipboardCheckIcon,
@@ -388,48 +388,25 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                 understanding how systems work, then turning what I learn into software people actually use.
               </p>
 
-              {/* Primary Mobile-Friendly 48px Touch Action Row */}
+              {/* Single Clean Horizontal Row: Resume, GitHub, LinkedIn, Google Profile */}
               <div
-                className="hero-enter-left mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3"
+                className="hero-enter-left mt-7 flex flex-wrap items-center gap-2 sm:gap-2.5"
                 style={{ "--hero-delay": "180ms" } as React.CSSProperties}
               >
-                <Link
-                  href="#projects"
-                  className="magnetic-btn glow-sweep inline-flex min-h-[48px] items-center gap-2 rounded-full bg-cta px-5 py-2.5 text-sm font-bold text-ctaInk transition-all hover:brightness-95"
-                >
-                  <span>View Projects</span>
-                  <ArrowDownRightIcon className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/contact"
-                  className="pill-action inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-borderStrong bg-panel px-5 py-2.5 text-sm font-semibold text-ink hover:border-accent hover:text-accent"
-                >
-                  <span>Start a Project</span>
-                  <ArrowUpRightIcon className="h-4 w-4" />
-                </Link>
                 <button
                   id="openResumeBtn"
                   type="button"
                   onClick={() => setResumeOpen(true)}
-                  className="pill-action inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2.5 text-sm font-medium text-ink hover:border-accent hover:text-accent"
+                  className="pill-action inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-borderStrong bg-panel px-4 py-2 text-xs font-semibold text-ink hover:border-accent hover:text-accent sm:text-sm"
                 >
                   <FileTextIcon className="h-4 w-4" />
                   <span>Resume</span>
                 </button>
                 <a
-                  href={heroWhatsAppUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pill-action inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2.5 text-sm font-medium text-ink hover:border-accent hover:text-accent"
-                >
-                  <WhatsappLogo size={17} weight="fill" style={{ color: "var(--accent)" }} aria-hidden="true" />
-                  <span>WhatsApp</span>
-                </a>
-                <a
                   href={PROFILE.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pill-action inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2.5 text-sm font-medium text-muted hover:border-accent hover:text-ink"
+                  className="pill-action inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2 text-xs font-medium text-muted hover:border-accent hover:text-ink sm:text-sm"
                 >
                   <GithubIcon className="h-4 w-4" />
                   <span>GitHub</span>
@@ -438,39 +415,40 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                   href={PROFILE.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pill-action inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2.5 text-sm font-medium text-muted hover:border-accent hover:text-ink"
+                  className="pill-action inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2 text-xs font-medium text-muted hover:border-accent hover:text-ink sm:text-sm"
                 >
                   <LinkedinIcon className="h-4 w-4" />
                   <span>LinkedIn</span>
                 </a>
+                <a
+                  href={PROFILE.googleProfileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pill-action inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2 text-xs font-medium text-muted hover:border-accent hover:text-ink sm:text-sm"
+                >
+                  <span>Google Profile</span>
+                  <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                </a>
               </div>
             </div>
 
-            {/* Right Column: Interactive 3D Floating Laptop + Editorial Stamp */}
+            {/* Right Column: Interactive 3D Floating Laptop + Floating CTAs */}
             <div className="lg:col-span-5">
               <HeroLaptop3D />
-              <div className="hero-enter mt-4 border-l-2 border-line pl-4" style={{ "--hero-delay": "160ms" } as React.CSSProperties}>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Karachi, Pakistan · 24.86° N
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-copy">
-                  Understand how it works first. Then build something people actually use.
-                </p>
-                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-                  <a
-                    href={PROFILE.googleProfileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-muted transition-colors hover:text-accent"
-                  >
-                    <span>Google Profile</span>
-                    <ArrowUpRightIcon className="h-3.5 w-3.5" />
-                  </a>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-accent">
+              <div
+                className="hero-enter mt-4 border-l-2 border-line pl-4"
+                style={{ "--hero-delay": "160ms" } as React.CSSProperties}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                  <span>Karachi, Pakistan · 24.86° N</span>
+                  <span className="inline-flex items-center gap-1.5 font-medium normal-case tracking-normal text-accent">
                     <span className="live-pulse-dot h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
                     <span>Available for projects</span>
                   </span>
                 </div>
+                <p className="mt-1 text-xs leading-relaxed text-copy">
+                  Understand how it works first. Then build something people actually use.
+                </p>
               </div>
             </div>
           </div>
@@ -528,46 +506,49 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURED_HOME_SERVICES.map((svc, idx) => {
+          <SectionTimelineGrid
+            className="mt-8"
+            items={FEATURED_HOME_SERVICES.map((svc, idx) => {
               const waHref =
                 `https://wa.me/${PROFILE.whatsappDigits}?text=` +
                 encodeURIComponent(`Assalamualaikum Abdaal, I need ${svc.serviceKey}. Please share details.`);
-              return (
-                <DoubleBezel
-                  key={svc.id}
-                  className={`${idx % 2 === 0 ? "reveal-left" : "reveal-right"} spotlight-card h-full`}
-                  innerClassName="flex flex-col justify-between p-5"
-                >
-                  <div>
-                    <BezelIcon size="sm">{renderServiceIcon(svc.iconId)}</BezelIcon>
-                    <h3 className="mt-3.5 text-lg font-bold text-ink">{svc.shortTitle}</h3>
-                    <p className="mt-1 font-mono text-[11px] text-accent">{svc.pricingNote}</p>
-                    <p className="mt-2.5 text-sm leading-relaxed text-muted">{svc.description}</p>
-                  </div>
-                  <div className="mt-5 border-t border-line pt-3.5">
-                    {svc.href ? (
-                      <Link
-                        href={svc.href}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-borderStrong px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
-                      >
-                        Details &amp; Order →
-                      </Link>
-                    ) : (
-                      <a
-                        href={waHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-borderStrong px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
-                      >
-                        Order on WhatsApp →
-                      </a>
-                    )}
-                  </div>
-                </DoubleBezel>
-              );
+              return {
+                key: svc.id,
+                node: (
+                  <DoubleBezel
+                    className={`${idx % 2 === 0 ? "reveal-left" : "reveal-right"} spotlight-card h-full`}
+                    innerClassName="flex flex-col justify-between p-5"
+                  >
+                    <div>
+                      <BezelIcon size="sm">{renderServiceIcon(svc.iconId)}</BezelIcon>
+                      <h3 className="mt-3.5 text-lg font-bold text-ink">{svc.shortTitle}</h3>
+                      <p className="mt-1 font-mono text-[11px] text-accent">{svc.pricingNote}</p>
+                      <p className="mt-2.5 text-sm leading-relaxed text-muted">{svc.description}</p>
+                    </div>
+                    <div className="mt-5 border-t border-line pt-3.5">
+                      {svc.href ? (
+                        <Link
+                          href={svc.href}
+                          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-borderStrong px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+                        >
+                          Details &amp; Order →
+                        </Link>
+                      ) : (
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-borderStrong px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+                        >
+                          Order on WhatsApp →
+                        </a>
+                      )}
+                    </div>
+                  </DoubleBezel>
+                ),
+              };
             })}
-          </div>
+          />
         </div>
       </section>
 
@@ -590,93 +571,97 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
             </Link>
           </div>
 
-          <div id="projectsGrid" className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {featuredProjects.map((project, idx) => {
-              const primaryLink = getPrimaryLink(project);
-              const isActiveStatus = project.status.startsWith("Active");
-              return (
-                <DoubleBezel
-                  key={project.slug}
-                  className={`${idx % 2 === 0 ? "reveal-left" : "reveal-right"} spotlight-card h-full`}
-                  innerClassName="flex flex-col justify-between p-5 sm:p-6"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted">
-                        {isActiveStatus && (
-                          <span className="live-pulse-dot h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-                        )}
-                        <span>{project.status}</span>
-                      </span>
-                      <div className="flex items-center gap-2">
-                        {project.isPrivateRepo && (
+          <div id="projectsGrid" className="mt-8">
+            <SectionTimelineGrid
+              items={featuredProjects.map((project, idx) => {
+                const primaryLink = getPrimaryLink(project);
+                const isActiveStatus = project.status.startsWith("Active");
+                return {
+                  key: project.slug,
+                  node: (
+                    <DoubleBezel
+                      className={`${idx % 2 === 0 ? "reveal-left" : "reveal-right"} spotlight-card h-full`}
+                      innerClassName="flex flex-col justify-between p-5 sm:p-6"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted">
+                            {isActiveStatus && (
+                              <span className="live-pulse-dot h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                            )}
+                            <span>{project.status}</span>
+                          </span>
+                          <div className="flex items-center gap-2">
+                            {project.isPrivateRepo && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  showToast(
+                                    project.privateRepoNote || "Private repository on GitHub — source code kept private."
+                                  )
+                                }
+                                className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded border border-dashed border-line bg-bg px-2 py-0.5 font-mono text-[11px] text-muted hover:border-accent hover:text-accent"
+                              >
+                                <LockIcon className="h-3 w-3" />
+                                <span>Private Repo</span>
+                              </button>
+                            )}
+                            {(project.liveUrl || (project.repoUrl && !project.isPrivateRepo)) && (
+                              <a
+                                href={primaryLink.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-[32px] items-center gap-1 text-xs font-semibold text-accent hover:underline"
+                              >
+                                <span>{primaryLink.label}</span>
+                                <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+
+                        <h3 className="mt-2.5 text-lg font-bold tracking-tight text-ink sm:text-xl">
+                          {project.title}
+                        </h3>
+
+                        <p className="mt-2.5 text-sm leading-relaxed text-muted">{project.summary}</p>
+                      </div>
+
+                      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                        <div className="flex flex-wrap gap-1.5">
+                          {project.techStack.slice(0, 4).map((item) => (
+                            <span
+                              key={item}
+                              className="rounded border border-line bg-bg px-2 py-0.5 font-mono text-[11px] text-copyStrong"
+                            >
+                              {item}
+                            </span>
+                          ))}
+                        </div>
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() =>
-                              showToast(
-                                project.privateRepoNote || "Private repository on GitHub — source code kept private."
-                              )
-                            }
-                            className="inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded border border-dashed border-line bg-bg px-2 py-0.5 font-mono text-[11px] text-muted hover:border-accent hover:text-accent"
+                            onClick={() => {
+                              setPrivateNoticeOpen(false);
+                              setSelectedProject(project);
+                            }}
+                            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full border border-line bg-bg px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-accent hover:text-accent"
                           >
-                            <LockIcon className="h-3 w-3" />
-                            <span>Private Repo</span>
+                            Quick View
                           </button>
-                        )}
-                        {(project.liveUrl || (project.repoUrl && !project.isPrivateRepo)) && (
-                          <a
-                            href={primaryLink.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[32px] items-center gap-1 text-xs font-semibold text-accent hover:underline"
+                          <Link
+                            href={`/work/${project.slug}`}
+                            className="inline-flex min-h-[40px] items-center rounded-full px-3.5 py-1.5 text-xs font-bold text-accent hover:underline"
                           >
-                            <span>{primaryLink.label}</span>
-                            <ArrowUpRightIcon className="h-3.5 w-3.5" />
-                          </a>
-                        )}
+                            Case Study →
+                          </Link>
+                        </div>
                       </div>
-                    </div>
-
-                    <h3 className="mt-2.5 text-lg font-bold tracking-tight text-ink sm:text-xl">
-                      {project.title}
-                    </h3>
-
-                    <p className="mt-2.5 text-sm leading-relaxed text-muted">{project.summary}</p>
-                  </div>
-
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.techStack.slice(0, 4).map((item) => (
-                        <span
-                          key={item}
-                          className="rounded border border-line bg-bg px-2 py-0.5 font-mono text-[11px] text-copyStrong"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPrivateNoticeOpen(false);
-                          setSelectedProject(project);
-                        }}
-                        className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full border border-line bg-bg px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-accent hover:text-accent"
-                      >
-                        Quick View
-                      </button>
-                      <Link
-                        href={`/work/${project.slug}`}
-                        className="inline-flex min-h-[40px] items-center rounded-full px-3.5 py-1.5 text-xs font-bold text-accent hover:underline"
-                      >
-                        Case Study →
-                      </Link>
-                    </div>
-                  </div>
-                </DoubleBezel>
-              );
-            })}
+                    </DoubleBezel>
+                  ),
+                };
+              })}
+            />
           </div>
         </div>
       </section>

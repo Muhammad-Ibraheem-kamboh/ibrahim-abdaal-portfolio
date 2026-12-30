@@ -1,12 +1,17 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Code, Cpu, GraduationCap, ShieldCheck } from "@phosphor-icons/react";
+import Link from "next/link";
+import { ArrowUpRight, Code, Cpu, ShieldCheck, WhatsappLogo } from "@phosphor-icons/react";
 import { BezelIcon } from "@/components/ui/BezelIcon";
+import { PROFILE } from "@/data/profile";
 
 export function HeroLaptop3D() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 5, ry: -8 });
+  const whatsAppUrl =
+    `https://wa.me/${PROFILE.whatsappDigits}?text=` +
+    encodeURIComponent("Assalamualaikum Abdaal, I visited abdaal.me and want to discuss a project.");
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -179,27 +184,30 @@ export function HeroLaptop3D() {
         />
       </div>
 
-      {/* Floating Bottom-Left Card (sm+) */}
-      <div
-        aria-hidden="true"
-        className="hero-float-chip pointer-events-none absolute bottom-1 left-2 z-20 hidden items-center gap-2.5 rounded-2xl border px-3 py-1.5 shadow-lg backdrop-blur-md sm:inline-flex"
-        style={{
-          borderColor: "var(--border-strong)",
-          backgroundColor: "var(--glass-bg)",
-          animationDelay: "1.6s",
-        }}
-      >
-        <BezelIcon size="sm">
-          <GraduationCap size={15} weight="bold" />
-        </BezelIcon>
-        <div className="leading-tight">
-          <div className="text-[11px] font-bold" style={{ color: "var(--ink)" }}>
-            IBA Karachi
-          </div>
-          <div className="font-mono text-[10px]" style={{ color: "var(--ink-subtle)" }}>
-            Undergrad · TechForAll
-          </div>
-        </div>
+      {/* Floating Interactive Action Dock (floats seamlessly with 3D Laptop across desktop & mobile) */}
+      <div className="relative z-20 mt-4 flex flex-wrap items-center justify-center gap-2.5 sm:mt-2 sm:justify-between sm:px-1">
+        <Link
+          href="/contact"
+          className="hero-float-chip magnetic-btn glow-sweep inline-flex min-h-[44px] items-center gap-2 rounded-full bg-cta px-4 py-2 text-xs font-bold text-ctaInk shadow-lg transition-all hover:brightness-95 sm:text-[13px]"
+          style={{ animationDelay: "0.45s" }}
+        >
+          <span>Start a Project</span>
+          <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
+        </Link>
+
+        <a
+          href={whatsAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hero-float-chip pill-action inline-flex min-h-[44px] items-center gap-2 rounded-full border border-borderStrong px-4 py-2 text-xs font-semibold text-ink shadow-lg backdrop-blur-md transition-colors hover:border-accent hover:text-accent sm:text-[13px]"
+          style={{
+            backgroundColor: "var(--glass-bg)",
+            animationDelay: "1.35s",
+          }}
+        >
+          <WhatsappLogo size={17} weight="fill" style={{ color: "var(--accent)" }} aria-hidden="true" />
+          <span>WhatsApp</span>
+        </a>
       </div>
 
       {/* Mobile Compact Capability Pills */}

@@ -23,7 +23,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-screen flex-col">
       <Navbar />
-      <main id="main-content" className="flex-1 pt-[74px] sm:pt-[82px]">
+      <main id="main-content" className="flex-1 pt-[90px] sm:pt-[100px]">
         {children}
       </main>
       <Footer />

@@ -119,11 +119,21 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileMenuOpen]);
 
+  const roundedScrollPct = Math.round(scrollPct);
+
   return (
     <>
       <div id="scrollProgressBar" className="scroll-progress" style={{ width: `${scrollPct}%` }} aria-hidden="true" />
+      <div
+        id="scrollProgressOrb"
+        aria-hidden="true"
+        className="scroll-progress-orb"
+        style={{ left: `clamp(18px, ${scrollPct.toFixed(2)}%, calc(100% - 18px))` }}
+      >
+        {roundedScrollPct}%
+      </div>
 
-      <header id="top" className="pointer-events-none fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-6">
+      <header id="top" className="pointer-events-none fixed inset-x-0 top-7 z-40 px-3 sm:top-8 sm:px-6">
         <div className="floating-nav-pill pointer-events-auto mx-auto flex h-[56px] max-w-[1040px] items-center justify-between gap-3 rounded-full px-3.5 transition-all duration-200 sm:h-[62px] sm:gap-4 sm:px-5">
           <Link
             href="/"
