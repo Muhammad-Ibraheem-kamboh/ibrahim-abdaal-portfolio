@@ -151,7 +151,7 @@ export function Navbar() {
 
           <nav ref={navRef} aria-label="Primary" className="relative hidden md:flex items-center gap-6 lg:gap-7 text-[13px] font-medium text-muted py-1.5">
             {NAV_ITEMS.map((item) => {
-              const href = isHome ? `#${item.id}` : item.href;
+              const href = item.id === "services" ? item.href : isHome ? `#${item.id}` : item.href;
               const isActive = isHome && activeNav === item.id;
               return (
                 <Link
@@ -217,7 +217,7 @@ export function Navbar() {
           <div id="mobileMenu" className="floating-nav-pill pointer-events-auto md:hidden mt-2.5 max-w-[980px] mx-auto rounded-2xl px-4 py-3">
             <div className="flex flex-col gap-1 text-sm">
               {NAV_ITEMS.map((item) => {
-                const href = isHome ? `#${item.id}` : item.href;
+                const href = item.id === "services" ? item.href : isHome ? `#${item.id}` : item.href;
                 return (
                   <Link
                     key={item.id}
