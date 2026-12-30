@@ -65,8 +65,48 @@ export function InteractiveJourneyTimeline({
   compact?: boolean;
   ctaHref?: string;
 }) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const fillRef = useRef<HTMLDivElement | null>(null);
+
+  // Self-contained bi-directional scroll reveal for timeline wrapper & items (works on both / and /about)
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const targets = Array.from(
+      root.querySelectorAll<HTMLElement>(".reveal, .reveal-left, .reveal-right, .reveal-top")
+    );
+
+    if (prefersReducedMotion || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+          } else {
+            entry.target.classList.remove("is-visible");
+          }
+        }
+      },
+      { threshold: 0.05, rootMargin: "0px 0px -16px 0px" }
+    );
+
+    for (const el of targets) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.add("is-visible");
+      }
+      observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -142,7 +182,7 @@ export function InteractiveJourneyTimeline({
   const visibleMilestones = compact ? MILESTONES.slice(2) : MILESTONES;
 
   return (
-    <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
+    <div ref={rootRef} className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
       {/* Left Sticky Editorial Column */}
       <div className="reveal lg:sticky lg:top-28 lg:col-span-5">
         <div className="font-mono text-xs font-bold uppercase tracking-[0.15em] text-accent">Trajectory</div>

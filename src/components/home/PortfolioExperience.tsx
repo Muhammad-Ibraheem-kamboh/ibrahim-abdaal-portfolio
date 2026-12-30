@@ -449,7 +449,7 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
             {/* Right Column: Interactive 3D Floating Laptop + Editorial Stamp */}
             <div className="lg:col-span-5">
               <HeroLaptop3D />
-              <div className="hero-enter-right mt-4 border-l-2 border-line pl-4" style={{ "--hero-delay": "240ms" } as React.CSSProperties}>
+              <div className="hero-enter mt-4 border-l-2 border-line pl-4" style={{ "--hero-delay": "160ms" } as React.CSSProperties}>
                 <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                   Karachi, Pakistan · 24.86° N
                 </div>
@@ -682,7 +682,11 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
       </section>
 
       {/* 4. INTERACTIVE 60FPS PERSONAL JOURNEY TIMELINE */}
-      <InteractiveJourneyTimeline compact ctaHref="#contact" />
+      <section id="journey" className="border-t border-line">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+          <InteractiveJourneyTimeline compact ctaHref="#contact" />
+        </div>
+      </section>
 
       {/* 5. COMPACT ABOUT & PROOF OVERVIEW (-> /about) */}
       <section id="about" className="border-t border-line">
