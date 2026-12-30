@@ -165,6 +165,50 @@ export async function verifyAdminJwt(
   }
 }
 
+/** Verify email + password cleanly server-side against Appwrite Email/Password auth. */
+export async function verifyAdminPasswordWithAppwrite(
+  email: string,
+  password: string,
+  config: AppwriteConfig = resolveAppwriteConfig(),
+  fetchFn: FetchFn = fetch
+): Promise<
+  | { ok: true; email: string; userId: string }
+  | { ok: false; reason: "not_allowed" | "invalid_credentials" | "rate_limited" | "unavailable" }
+> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!isAllowedAdminEmail(normalizedEmail, config)) {
+    return { ok: false, reason: "not_allowed" };
+  }
+
+  try {
+    const response = await fetchFn(`${config.endpoint}/account/sessions/email`, {
+      method: "POST",
+      signal: AbortSignal.timeout(8000),
+      headers: {
+        "Content-Type": "application/json",
+        "X-Appwrite-Project": config.projectId,
+      },
+      body: JSON.stringify({ email: normalizedEmail, password }),
+      cache: "no-store",
+    });
+
+    if (response.status === 429) return { ok: false, reason: "rate_limited" };
+    if (response.status === 401 || response.status === 403 || response.status === 400) {
+      return { ok: false, reason: "invalid_credentials" };
+    }
+    if (!response.ok) return { ok: false, reason: "unavailable" };
+
+    const session = (await response.json().catch(() => null)) as { userId?: unknown } | null;
+    return {
+      ok: true,
+      email: normalizedEmail,
+      userId: typeof session?.userId === "string" ? session.userId : "admin",
+    };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
+}
+
 export interface LeadRow {
   $id: string;
   $createdAt: string;

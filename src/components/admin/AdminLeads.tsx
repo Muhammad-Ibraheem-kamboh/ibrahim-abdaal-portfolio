@@ -10,7 +10,7 @@ import {
   SignOut,
   WhatsappLogo,
 } from "@phosphor-icons/react";
-import { APPWRITE_DEFAULTS } from "@/lib/appwrite-public";
+import { PROFILE } from "@/data/profile";
 import {
   LEAD_STATUSES,
   LEAD_STATUS_META,
@@ -34,31 +34,10 @@ type AuthState =
   | { kind: "logging_in"; message: string }
   | { kind: "ready"; leads: LeadRecord[] };
 
-async function appwriteRequest(path: string, init: RequestInit): Promise<Response> {
-  return fetch(`${APPWRITE_DEFAULTS.endpoint}${path}`, {
-    ...init,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Appwrite-Project": APPWRITE_DEFAULTS.projectId,
-      ...(init.headers ?? {}),
-    },
-  });
-}
-
-async function fetchFreshJwt(): Promise<string> {
-  const jwtRes = await appwriteRequest("/account/jwt", { method: "POST", body: "{}" });
-  if (!jwtRes.ok) {
-    throw new Error("AUTH_JWT_FAILED");
-  }
-  const body = (await jwtRes.json()) as { jwt?: string };
-  if (!body.jwt) throw new Error("NO_JWT");
-  return body.jwt;
-}
-
 export function AdminLeads() {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState<string>(PROFILE.email);
   const [password, setPassword] = useState("");
+  const [rememberSession, setRememberSession] = useState(true);
   const [auth, setAuth] = useState<AuthState>({ kind: "checking" });
 
   // Dashboard filters & UI state
@@ -75,28 +54,39 @@ export function AdminLeads() {
   const [referenceNowMs] = useState(() => Date.now());
   const todayPkt = useMemo(() => getPktDateKey(referenceNowMs), [referenceNowMs]);
 
-  const loadLeadsFromServer = useCallback(async (jwt: string): Promise<LeadRecord[]> => {
+  const loadLeadsFromServer = useCallback(async (): Promise<LeadRecord[]> => {
     const res = await fetch("/api/admin/leads", {
-      headers: { Authorization: `Bearer ${jwt}` },
+      credentials: "same-origin",
       cache: "no-store",
     });
     const body = (await res.json().catch(() => ({}))) as {
       leads?: LeadRecord[];
       detail?: string;
     };
+    if (res.status === 401) {
+      throw new Error("SESSION_EXPIRED");
+    }
     if (!res.ok) {
       throw new Error(body.detail ?? `Could not load messages (HTTP ${res.status}).`);
     }
     return body.leads ?? [];
   }, []);
 
-  // Restore existing Appwrite session if already logged in on this browser
+  // Restore existing first-party HttpOnly session cookie automatically (persists up to 14 days)
   useEffect(() => {
     let active = true;
     (async () => {
       try {
-        const jwt = await fetchFreshJwt();
-        const leads = await loadLeadsFromServer(jwt);
+        const sessionRes = await fetch("/api/admin/session", {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+        const sessionBody = (await sessionRes.json().catch(() => ({}))) as { authenticated?: boolean };
+        if (!sessionRes.ok || !sessionBody.authenticated) {
+          if (active) setAuth({ kind: "logged_out" });
+          return;
+        }
+        const leads = await loadLeadsFromServer();
         if (!active) return;
         setAuth({ kind: "ready", leads });
         if (leads.length > 0) setSelectedLeadId(leads[0].$id);
@@ -112,38 +102,53 @@ export function AdminLeads() {
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault();
-    setAuth({ kind: "logging_in", message: "Verifying credentials..." });
+    setAuth({ kind: "logging_in", message: "Signing in..." });
     setActionError(null);
     try {
-      const session = await appwriteRequest("/account/sessions/email", {
+      const res = await fetch("/api/admin/session", {
         method: "POST",
-        body: JSON.stringify({ email: email.trim(), password }),
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+          remember: rememberSession,
+        }),
       });
-      if (!session.ok) {
+      const loginBody = (await res.json().catch(() => ({}))) as {
+        authenticated?: boolean;
+        detail?: string;
+      };
+      if (!res.ok || !loginBody.authenticated) {
         setAuth({
           kind: "logged_out",
           error:
-            "Login failed. Check email and password. If the admin user is not made yet, create it in Appwrite Console → Auth → Users.",
+            loginBody.detail ??
+            "Login failed. Check email and password. Make sure the admin user exists in Appwrite Auth → Users.",
         });
         return;
       }
+
       setAuth({ kind: "logging_in", message: "Loading client pipeline..." });
-      const jwt = await fetchFreshJwt();
-      const leads = await loadLeadsFromServer(jwt);
+      const leads = await loadLeadsFromServer();
       setPassword("");
       setAuth({ kind: "ready", leads });
       setSelectedLeadId(leads[0]?.$id ?? null);
     } catch (err) {
-      const msg = err instanceof Error && err.message !== "AUTH_JWT_FAILED" && err.message !== "NO_JWT"
-        ? err.message
-        : "Could not complete login with Appwrite. Check your internet or Web Platform settings.";
+      const msg =
+        err instanceof Error && err.message !== "SESSION_EXPIRED"
+          ? err.message
+          : "Network issue while signing in. Please try again.";
       setAuth({ kind: "logged_out", error: msg });
     }
   };
 
   const logout = async () => {
     try {
-      await appwriteRequest("/account/sessions/current", { method: "DELETE" });
+      await fetch("/api/admin/session", {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
     } catch {
       // Clear local dashboard even if remote delete fails
     }
@@ -157,13 +162,16 @@ export function AdminLeads() {
     setRefreshing(true);
     setActionError(null);
     try {
-      const jwt = await fetchFreshJwt();
-      const leads = await loadLeadsFromServer(jwt);
+      const leads = await loadLeadsFromServer();
       setAuth({ kind: "ready", leads });
       if (leads.length > 0 && !leads.some((l) => l.$id === selectedLeadId)) {
         setSelectedLeadId(leads[0].$id);
       }
     } catch (err) {
+      if (err instanceof Error && err.message === "SESSION_EXPIRED") {
+        setAuth({ kind: "logged_out", error: "Session expired. Please log in again." });
+        return;
+      }
       setActionError(err instanceof Error ? err.message : "Failed to refresh leads.");
     } finally {
       setRefreshing(false);
@@ -178,15 +186,16 @@ export function AdminLeads() {
     setMutatingId(leadId);
     setActionError(null);
     try {
-      const jwt = await fetchFreshJwt();
       const res = await fetch(`/api/admin/leads/${encodeURIComponent(leadId)}`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${jwt}`,
-        },
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
       });
+      if (res.status === 401) {
+        setAuth({ kind: "logged_out", error: "Session expired. Please log in again." });
+        return false;
+      }
       const body = (await res.json().catch(() => ({}))) as {
         lead?: LeadRecord;
         storageMode?: string;
@@ -209,7 +218,7 @@ export function AdminLeads() {
       );
       return true;
     } catch {
-      setActionError("Network or session error while saving. Please refresh and log in if your session expired.");
+      setActionError("Network error while saving. Please try again.");
       return false;
     } finally {
       setMutatingId(null);
@@ -221,11 +230,14 @@ export function AdminLeads() {
     setMutatingId(leadId);
     setActionError(null);
     try {
-      const jwt = await fetchFreshJwt();
       const res = await fetch(`/api/admin/leads/${encodeURIComponent(leadId)}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${jwt}` },
+        credentials: "same-origin",
       });
+      if (res.status === 401) {
+        setAuth({ kind: "logged_out", error: "Session expired. Please log in again." });
+        return false;
+      }
       const body = (await res.json().catch(() => ({}))) as { detail?: string };
       if (!res.ok) {
         setActionError(body.detail ?? `Could not delete lead (HTTP ${res.status}).`);
@@ -310,10 +322,10 @@ export function AdminLeads() {
             id="admin-email"
             type="email"
             required
-            autoComplete="username"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="alikamboh3543784@gmail.com"
+            placeholder={PROFILE.email}
             className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none"
             style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
           />
@@ -333,6 +345,15 @@ export function AdminLeads() {
             style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
           />
         </div>
+        <label className="flex cursor-pointer items-center gap-2.5 text-xs select-none" style={{ color: "var(--ink-muted)" }}>
+          <input
+            type="checkbox"
+            checked={rememberSession}
+            onChange={(e) => setRememberSession(e.target.checked)}
+            className="h-4 w-4 rounded accent-[var(--accent)]"
+          />
+          <span>Keep me signed in for 14 days on this browser</span>
+        </label>
         {auth.kind === "logged_out" && auth.error && (
           <p
             role="alert"
@@ -356,7 +377,7 @@ export function AdminLeads() {
           Log in to CRM Dashboard
         </button>
         <p className="text-xs leading-relaxed" style={{ color: "var(--ink-subtle)" }}>
-          Private page for Abdaal only. Protected by Appwrite JWT verification.
+          Private page for Abdaal only. Uses a secure HttpOnly session cookie so refreshing or reopening keeps you signed in.
         </p>
       </form>
     );
