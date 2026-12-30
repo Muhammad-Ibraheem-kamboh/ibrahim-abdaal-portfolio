@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowsClockwise,
   CalendarBlank,
@@ -53,6 +53,16 @@ export function AdminLeads() {
   const [schemaFallbackHint, setSchemaFallbackHint] = useState(false);
   const [referenceNowMs] = useState(() => Date.now());
   const todayPkt = useMemo(() => getPktDateKey(referenceNowMs), [referenceNowMs]);
+  const detailPanelRef = useRef<HTMLDivElement | null>(null);
+
+  const selectLead = useCallback((id: string) => {
+    setSelectedLeadId(id);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      window.setTimeout(() => {
+        detailPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 40);
+    }
+  }, []);
 
   const loadLeadsFromServer = useCallback(async (): Promise<LeadRecord[]> => {
     const res = await fetch("/api/admin/leads", {
@@ -499,7 +509,7 @@ export function AdminLeads() {
           <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
             Leads by Service
           </p>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
             {metrics.byService.map((row) => (
               <div key={row.service} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
@@ -715,11 +725,11 @@ export function AdminLeads() {
                   role="button"
                   tabIndex={0}
                   aria-pressed={isSelected}
-                  onClick={() => setSelectedLeadId(lead.$id)}
+                  onClick={() => selectLead(lead.$id)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      setSelectedLeadId(lead.$id);
+                      selectLead(lead.$id);
                     }
                   }}
                   className="cursor-pointer rounded-2xl border p-4 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent)] sm:p-5"
@@ -816,7 +826,7 @@ export function AdminLeads() {
 
         {/* Detail Inspector */}
         {selectedLead && (
-          <div className="order-1 lg:sticky lg:top-24 lg:order-2 lg:col-span-5">
+          <div ref={detailPanelRef} className="order-1 lg:sticky lg:top-24 lg:order-2 lg:col-span-5">
             <LeadDetailPanel
               key={`${selectedLead.$id}-${selectedLead.notes ?? ""}-${selectedLead.followUpAt ?? ""}`}
               lead={selectedLead}

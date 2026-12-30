@@ -62,6 +62,7 @@ export function LeadDetailPanel({
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<"save" | "delete" | null>(null);
 
   const currentStatus = normalizeLeadStatus(lead.status);
   const serviceLabel = SERVICE_LABELS_CRM[lead.service] ?? lead.service;
@@ -83,9 +84,23 @@ export function LeadDetailPanel({
   const handleSaveNotes = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaveNotice(null);
-    const ok = await onSaveNotesAndFollowUp(lead.$id, notes, followUpAt);
-    if (ok) {
-      setSaveNotice("Saved to Appwrite.");
+    setPendingAction("save");
+    try {
+      const ok = await onSaveNotesAndFollowUp(lead.$id, notes, followUpAt);
+      if (ok) {
+        setSaveNotice("Saved to Appwrite.");
+      }
+    } finally {
+      setPendingAction(null);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    setPendingAction("delete");
+    try {
+      await onDelete(lead.$id);
+    } finally {
+      setPendingAction(null);
     }
   };
 
@@ -128,7 +143,7 @@ export function LeadDetailPanel({
               </span>
             )}
           </div>
-          <h2 className="mt-2 truncate font-display text-2xl font-bold" style={{ color: "var(--ink)" }}>
+          <h2 className="mt-2 break-words font-display text-2xl font-bold" style={{ color: "var(--ink)" }}>
             {lead.name}
           </h2>
           <p className="mt-1 font-mono text-[11px]" style={{ color: "var(--ink-subtle)" }}>
@@ -319,7 +334,7 @@ export function LeadDetailPanel({
             className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full px-5 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50"
             style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
           >
-            {busy ? "Saving..." : "Save Note & Follow-Up"}
+            {pendingAction === "save" ? "Saving..." : "Save Note & Follow-Up"}
           </button>
           {saveNotice && (
             <span role="status" className="font-mono text-xs" style={{ color: "var(--status-success)" }}>
@@ -354,11 +369,11 @@ export function LeadDetailPanel({
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void onDelete(lead.$id)}
-                className="cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold"
+                onClick={() => void handleConfirmDelete()}
+                className="cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold disabled:opacity-50"
                 style={{ backgroundColor: "var(--status-danger)", color: "#ffffff" }}
               >
-                Confirm Delete
+                {pendingAction === "delete" ? "Deleting..." : "Confirm Delete"}
               </button>
               <button
                 type="button"
