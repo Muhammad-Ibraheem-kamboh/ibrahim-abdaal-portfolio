@@ -148,5 +148,12 @@ test("Shared services, FAQ catalogs, and public options remove tuition and map t
   }
 
   assert.equal(PROFILE.email, "contact@abdaal.me");
+  assert.equal(PROFILE.whatsappNumber, "+92 344 4534393");
+  assert.equal(PROFILE.whatsappDigits, "923444534393");
+  assert.equal(
+    FAQS_CATALOG.some((faq) => /324|3543784/.test(faq.answer)),
+    false,
+    "Old WhatsApp number must not remain in FAQs"
+  );
   assert.equal(resolveAppwriteConfig({}).adminEmail, "alikamboh3543784@gmail.com");
 });

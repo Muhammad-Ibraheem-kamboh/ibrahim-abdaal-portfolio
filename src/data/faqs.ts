@@ -1,3 +1,5 @@
+import { PROFILE } from "./profile.ts";
+
 export interface FaqItem {
   id: string;
   category: "Ordering & Payment" | "Services & Delivery" | "Quality & Scope";
@@ -12,7 +14,7 @@ export const FAQS_CATALOG: readonly FaqItem[] = [
     category: "Ordering & Payment",
     question: "How do I order a website, app, or service?",
     answer:
-      "Send your requirements through the Contact page or message directly on WhatsApp (+92 324 3543784). Before work begins, we agree on exact features, price, and timeline in writing.",
+      `Send your requirements through the Contact page or message directly on WhatsApp (${PROFILE.whatsappNumber}). Before work begins, we agree on exact features, price, and timeline in writing.`,
     featuredOnHome: true,
   },
   {
