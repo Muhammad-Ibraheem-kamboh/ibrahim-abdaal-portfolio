@@ -5,6 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ProjectItem, ShowcaseFilterCategory } from "@/data/projects";
 import { PROFILE } from "@/data/profile";
+import {
+  SERVICE_OPTIONS,
+  generateIdempotencyKey,
+  submitContactLead,
+  validateContactClientInput,
+} from "@/lib/contact-client";
 import { HeroIcosahedronCanvas } from "./HeroIcosahedronCanvas";
 import { CursorHalo } from "./CursorHalo";
 import { IntroSplash } from "./IntroSplash";
@@ -134,13 +140,6 @@ function StatusBadge({ label, variant }: { label: string; variant: "good" | "gro
       {label}
     </span>
   );
-}
-
-function generateIdempotencyKey(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return `contact-${crypto.randomUUID()}`;
-  }
-  return `contact-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 function getPrimaryLink(project: ProjectItem): { label: string; url: string } {
@@ -484,27 +483,14 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
     e.preventDefault();
     if (sending) return;
 
-    const trimmedName = senderName.trim();
-    const trimmedEmail = senderEmail.trim();
-    const trimmedMessage = messageBody.trim();
-
-    if (trimmedName.length < 2) {
-      setFormStatus({ msg: "Please enter at least 2 characters for your name.", tone: "error" });
-      return;
-    }
-    if (!/^(03\d{9}|\+?\d{8,15})$/.test(senderWhatsapp.trim().replace(/[\s()-]/g, ""))) {
-      setFormStatus({ msg: "Please enter your WhatsApp number, for example 03001234567.", tone: "error" });
-      return;
-    }
-    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setFormStatus({ msg: "Please enter a valid email address, or leave email empty.", tone: "error" });
-      return;
-    }
-    if (trimmedMessage.length < 15) {
-      setFormStatus({
-        msg: "Please write at least 15 characters so I have helpful context.",
-        tone: "error",
-      });
+    const localErrors = validateContactClientInput({
+      name: senderName,
+      whatsapp: senderWhatsapp,
+      email: senderEmail,
+      message: messageBody,
+    });
+    if (localErrors.length > 0) {
+      setFormStatus({ msg: localErrors[0].message, tone: "error" });
       return;
     }
 
@@ -512,61 +498,32 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
     setFormStatus({ msg: "Sending your message...", tone: "pending" });
 
     try {
-      const response = await fetch("/api/v1/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": idempotencyKeyRef.current,
-        },
-        body: JSON.stringify({
-          name: trimmedName,
-          whatsapp: senderWhatsapp.trim(),
-          email: trimmedEmail,
+      const result = await submitContactLead({
+        payload: {
+          name: senderName,
+          whatsapp: senderWhatsapp,
+          email: senderEmail,
           service: serviceNeeded,
-          budget: budget.trim(),
+          budget,
           organization: "",
           topic: messageTopic,
-          message: trimmedMessage,
+          message: messageBody,
           website: websiteTrap,
-        }),
+        },
+        idempotencyKey: idempotencyKeyRef.current,
+        fallbackEmail: PROFILE.email,
       });
 
-      const body = (await response.json()) as {
-        id?: string;
-        deliveryStatus?: string;
-        providerMessageId?: string;
-        notice?: string;
-        detail?: string;
-        errors?: Array<{ field: string; message: string }>;
-      };
-
-      if (!response.ok) {
-        if (response.status === 422 && Array.isArray(body.errors) && body.errors.length > 0) {
-          setFormStatus({ msg: body.errors[0].message, tone: "error" });
-          return;
-        }
-        if (response.status === 409 || response.status === 400) {
+      if (!result.ok) {
+        if (result.shouldRotateKey) {
           idempotencyKeyRef.current = generateIdempotencyKey();
         }
-        setFormStatus({
-          msg:
-            body.detail ??
-            `Message could not be sent (HTTP ${response.status}). Copy your draft or email ${PROFILE.email} directly.`,
-          tone: "error",
-        });
-        return;
-      }
-
-      if (body.deliveryStatus !== "accepted_by_provider" || !body.providerMessageId) {
-        setFormStatus({
-          msg: `We did not get a delivery confirmation. Your message is preserved below — retry or email ${PROFILE.email}.`,
-          tone: "error",
-        });
+        setFormStatus({ msg: result.message, tone: "error" });
         return;
       }
 
       setFormStatus({
-        msg: body.notice ?? `Message received. Ref: ${body.id ?? "ok"}`,
+        msg: result.receipt.notice ?? `Message received. Ref: ${result.receipt.id}`,
         tone: "success",
       });
       showToast("Message received!");
@@ -1386,13 +1343,11 @@ export function PortfolioExperience({ projects }: { projects: ProjectItem[] }) {
                         onChange={(e) => setServiceNeeded(e.target.value)}
                         className="w-full h-10 px-3 rounded border border-line bg-bg text-sm text-ink focus:outline-none focus:border-accent cursor-pointer"
                       >
-                        <option value="website">Website</option>
-                        <option value="app">App</option>
-                        <option value="ai-automation">AI Automation</option>
-                        <option value="tuition">Tuition</option>
-                        <option value="cv">CV</option>
-                        <option value="video">Video</option>
-                        <option value="other">Other</option>
+                        {SERVICE_OPTIONS.map(([val, label]) => (
+                          <option key={val} value={val}>
+                            {label}
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </div>

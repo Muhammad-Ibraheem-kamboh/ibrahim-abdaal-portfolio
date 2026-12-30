@@ -3,45 +3,19 @@
 import React, { useRef, useState } from "react";
 import { CheckCircle, PaperPlaneTilt, WarningCircle } from "@phosphor-icons/react";
 import { PROFILE } from "@/data/profile";
+import {
+  SERVICE_OPTIONS,
+  generateIdempotencyKey,
+  submitContactLead,
+  validateContactClientInput,
+  type ContactFieldError,
+  type ContactReceiptState,
+} from "@/lib/contact-client";
 import { DoubleBezel } from "@/components/ui/DoubleBezel";
 import { ButtonInButton } from "@/components/ui/ButtonInButton";
 import { CopyEmailPill } from "@/components/ui/CopyEmailPill";
 
 type FormStatus = "idle" | "submitting" | "success" | "validation-error" | "error";
-
-interface FieldError {
-  field: string;
-  message: string;
-}
-
-interface ReceiptState {
-  id: string;
-  receivedAt: string;
-  receivedAtPkt?: string;
-  deliveryStatus: "accepted_by_provider";
-  provider: "resend" | "appwrite";
-  providerMessageId: string;
-  notice: string;
-  directEmail: string;
-  delivery?: { email: string; appwrite: string };
-}
-
-const SERVICE_OPTIONS = [
-  ["website", "Website"],
-  ["app", "App"],
-  ["ai-automation", "AI Automation"],
-  ["tuition", "Tuition"],
-  ["cv", "CV"],
-  ["video", "Video"],
-  ["other", "Other"],
-] as const;
-
-function generateIdempotencyKey(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return `contact-${crypto.randomUUID()}`;
-  }
-  return `contact-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
 
 export function ContactForm() {
   const [name, setName] = useState("");
@@ -55,9 +29,9 @@ export function ContactForm() {
   const [website, setWebsite] = useState(""); // Honeypot
 
   const [status, setStatus] = useState<FormStatus>("idle");
-  const [fieldErrors, setFieldErrors] = useState<FieldError[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<ContactFieldError[]>([]);
   const [bannerError, setBannerError] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<ReceiptState | null>(null);
+  const [receipt, setReceipt] = useState<ContactReceiptState | null>(null);
   const errorSummaryRef = useRef<HTMLDivElement | null>(null);
   const activeKeyRef = useRef<string>(generateIdempotencyKey());
 
@@ -69,26 +43,7 @@ export function ContactForm() {
     setFieldErrors([]);
     setBannerError(null);
 
-    // Client-side validation check first (while still matching server Zod schema)
-    const localErrors: FieldError[] = [];
-    if (name.trim().length < 2) {
-      localErrors.push({ field: "name", message: "Name must be at least 2 characters." });
-    }
-    if (!/^(03\d{9}|\+?\d{8,15})$/.test(whatsapp.trim().replace(/[\s()-]/g, ""))) {
-      localErrors.push({
-        field: "whatsapp",
-        message: "Enter your WhatsApp number, for example 03001234567.",
-      });
-    }
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      localErrors.push({ field: "email", message: "Enter a valid email address." });
-    }
-    if (message.trim().length < 15) {
-      localErrors.push({
-        field: "message",
-        message: "Please share at least 15 characters so I have helpful context.",
-      });
-    }
+    const localErrors = validateContactClientInput({ name, whatsapp, email, message });
 
     if (localErrors.length > 0) {
       setFieldErrors(localErrors);
@@ -100,67 +55,38 @@ export function ContactForm() {
     setStatus("submitting");
 
     try {
-      const response = await fetch("/api/v1/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": activeKeyRef.current,
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          whatsapp: whatsapp.trim(),
-          email: email.trim(),
+      const result = await submitContactLead({
+        payload: {
+          name,
+          whatsapp,
+          email,
           service,
-          budget: budget.trim(),
-          organization: organization.trim(),
+          budget,
+          organization,
           topic,
-          message: message.trim(),
+          message,
           website,
-        }),
+        },
+        idempotencyKey: activeKeyRef.current,
+        fallbackEmail: PROFILE.email,
       });
 
-      const body = (await response.json()) as Partial<ReceiptState> & {
-        detail?: string;
-        errors?: FieldError[];
-      };
-
-      if (!response.ok) {
-        if (response.status === 422 && Array.isArray(body.errors)) {
-          setFieldErrors(body.errors);
+      if (!result.ok) {
+        if (result.validationErrors) {
+          setFieldErrors(result.validationErrors);
           setStatus("validation-error");
           window.setTimeout(() => errorSummaryRef.current?.focus(), 0);
           return;
         }
-        setBannerError(
-          body.detail ?? `Unable to send your message right now (HTTP ${response.status}). Please retry or email ${PROFILE.email} directly.`
-        );
+        setBannerError(result.message);
         setStatus("error");
-        // Rotate key if conflict or bad request so user can retry cleanly
-        if (response.status === 409 || response.status === 400) {
+        if (result.shouldRotateKey) {
           activeKeyRef.current = generateIdempotencyKey();
         }
         return;
       }
 
-      if (body.deliveryStatus !== "accepted_by_provider" || !body.providerMessageId) {
-        setBannerError(
-          `We did not get a delivery confirmation. Please retry or email ${PROFILE.email} directly.`
-        );
-        setStatus("error");
-        return;
-      }
-
-      setReceipt({
-        id: body.id ?? "msg_accepted",
-        receivedAt: body.receivedAt ?? new Date().toISOString(),
-        receivedAtPkt: body.receivedAtPkt,
-        deliveryStatus: body.deliveryStatus,
-        provider: body.provider ?? "resend",
-        delivery: body.delivery,
-        providerMessageId: body.providerMessageId,
-        notice: body.notice ?? "Message received. I will reply soon.",
-        directEmail: body.directEmail ?? PROFILE.email,
-      });
+      setReceipt(result.receipt);
       setStatus("success");
       activeKeyRef.current = generateIdempotencyKey();
     } catch {

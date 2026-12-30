@@ -1,27 +1,40 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ArrowsClockwise,
+  CalendarBlank,
+  CheckCircle,
+  DownloadSimple,
+  MagnifyingGlass,
+  SignOut,
+  WhatsappLogo,
+} from "@phosphor-icons/react";
 import { APPWRITE_DEFAULTS } from "@/lib/appwrite-public";
+import {
+  LEAD_STATUSES,
+  LEAD_STATUS_META,
+  SERVICE_LABELS_CRM,
+  buildLeadsCsv,
+  buildPoliteWhatsAppReplyUrl,
+  computeLeadMetrics,
+  filterAndSortLeads,
+  getPktDateKey,
+  normalizeLeadStatus,
+  type LeadDateFilter,
+  type LeadRecord,
+  type LeadSortOrder,
+  type LeadStatus,
+} from "@/lib/admin-crm";
+import { LeadDetailPanel, statusBadgeStyle } from "./LeadDetailPanel";
 
-interface Lead {
-  $id: string;
-  $createdAt: string;
-  name: string;
-  whatsapp: string;
-  email?: string;
-  service: string;
-  budget?: string;
-  message: string;
-  status: string;
-}
+type AuthState =
+  | { kind: "checking" }
+  | { kind: "logged_out"; error?: string }
+  | { kind: "logging_in"; message: string }
+  | { kind: "ready"; leads: LeadRecord[] };
 
-type State =
-  | { kind: "idle" }
-  | { kind: "loading"; message: string }
-  | { kind: "error"; message: string }
-  | { kind: "done"; leads: Lead[]; total: number };
-
-async function appwrite(path: string, init: RequestInit): Promise<Response> {
+async function appwriteRequest(path: string, init: RequestInit): Promise<Response> {
   return fetch(`${APPWRITE_DEFAULTS.endpoint}${path}`, {
     ...init,
     credentials: "include",
@@ -33,200 +46,773 @@ async function appwrite(path: string, init: RequestInit): Promise<Response> {
   });
 }
 
+async function fetchFreshJwt(): Promise<string> {
+  const jwtRes = await appwriteRequest("/account/jwt", { method: "POST", body: "{}" });
+  if (!jwtRes.ok) {
+    throw new Error("AUTH_JWT_FAILED");
+  }
+  const body = (await jwtRes.json()) as { jwt?: string };
+  if (!body.jwt) throw new Error("NO_JWT");
+  return body.jwt;
+}
+
 export function AdminLeads() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [state, setState] = useState<State>({ kind: "idle" });
+  const [auth, setAuth] = useState<AuthState>({ kind: "checking" });
+
+  // Dashboard filters & UI state
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | LeadStatus>("all");
+  const [serviceFilter, setServiceFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState<LeadDateFilter>("all");
+  const [sortOrder, setSortOrder] = useState<LeadSortOrder>("newest");
+  const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [mutatingId, setMutatingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [schemaFallbackHint, setSchemaFallbackHint] = useState(false);
+  const [referenceNowMs] = useState(() => Date.now());
+  const todayPkt = useMemo(() => getPktDateKey(referenceNowMs), [referenceNowMs]);
+
+  const loadLeadsFromServer = useCallback(async (jwt: string): Promise<LeadRecord[]> => {
+    const res = await fetch("/api/admin/leads", {
+      headers: { Authorization: `Bearer ${jwt}` },
+      cache: "no-store",
+    });
+    const body = (await res.json().catch(() => ({}))) as {
+      leads?: LeadRecord[];
+      detail?: string;
+    };
+    if (!res.ok) {
+      throw new Error(body.detail ?? `Could not load messages (HTTP ${res.status}).`);
+    }
+    return body.leads ?? [];
+  }, []);
+
+  // Restore existing Appwrite session if already logged in on this browser
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const jwt = await fetchFreshJwt();
+        const leads = await loadLeadsFromServer(jwt);
+        if (!active) return;
+        setAuth({ kind: "ready", leads });
+        if (leads.length > 0) setSelectedLeadId(leads[0].$id);
+      } catch {
+        if (!active) return;
+        setAuth({ kind: "logged_out" });
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [loadLeadsFromServer]);
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault();
-    setState({ kind: "loading", message: "Logging in..." });
+    setAuth({ kind: "logging_in", message: "Verifying credentials..." });
+    setActionError(null);
     try {
-      const session = await appwrite("/account/sessions/email", {
+      const session = await appwriteRequest("/account/sessions/email", {
         method: "POST",
         body: JSON.stringify({ email: email.trim(), password }),
       });
       if (!session.ok) {
-        setState({
-          kind: "error",
-          message:
-            "Login failed. Check email and password. If the admin user is not made yet, make it in Appwrite Console → Auth → Users. There is no public sign-up here.",
+        setAuth({
+          kind: "logged_out",
+          error:
+            "Login failed. Check email and password. If the admin user is not made yet, create it in Appwrite Console → Auth → Users.",
         });
         return;
       }
-      const jwtRes = await appwrite("/account/jwt", { method: "POST", body: "{}" });
-      if (!jwtRes.ok) {
-        setState({
-          kind: "error",
-          message:
-            "Login worked, but secure token failed. In Appwrite Console, add a Web platform for abdaal.me, then try again.",
-        });
-        return;
-      }
-      const { jwt } = (await jwtRes.json()) as { jwt?: string };
-      if (!jwt) throw new Error("no jwt");
-
-      setState({ kind: "loading", message: "Loading client messages..." });
-      const res = await fetch("/api/admin/leads", {
-        headers: { Authorization: `Bearer ${jwt}` },
-        cache: "no-store",
-      });
-      const body = (await res.json().catch(() => ({}))) as {
-        leads?: Lead[];
-        total?: number;
-        detail?: string;
-      };
-      if (!res.ok) {
-        setState({
-          kind: "error",
-          message: body.detail ?? `Could not load messages (HTTP ${res.status}).`,
-        });
-        return;
-      }
+      setAuth({ kind: "logging_in", message: "Loading client pipeline..." });
+      const jwt = await fetchFreshJwt();
+      const leads = await loadLeadsFromServer(jwt);
       setPassword("");
-      setState({ kind: "done", leads: body.leads ?? [], total: body.total ?? 0 });
-    } catch {
-      setState({
-        kind: "error",
-        message:
-          "Could not reach Appwrite. Check internet. If this keeps happening, add a Web platform for abdaal.me in Appwrite Console → Settings → Platforms.",
-      });
+      setAuth({ kind: "ready", leads });
+      setSelectedLeadId(leads[0]?.$id ?? null);
+    } catch (err) {
+      const msg = err instanceof Error && err.message !== "AUTH_JWT_FAILED" && err.message !== "NO_JWT"
+        ? err.message
+        : "Could not complete login with Appwrite. Check your internet or Web Platform settings.";
+      setAuth({ kind: "logged_out", error: msg });
     }
   };
 
   const logout = async () => {
     try {
-      await appwrite("/account/sessions/current", { method: "DELETE" });
+      await appwriteRequest("/account/sessions/current", { method: "DELETE" });
     } catch {
-      // Local state is cleared either way.
+      // Clear local dashboard even if remote delete fails
     }
-    setState({ kind: "idle" });
+    setSelectedLeadId(null);
+    setActionError(null);
+    setAuth({ kind: "logged_out" });
   };
 
-  if (state.kind === "done") {
+  const handleRefresh = async () => {
+    if (refreshing || auth.kind !== "ready") return;
+    setRefreshing(true);
+    setActionError(null);
+    try {
+      const jwt = await fetchFreshJwt();
+      const leads = await loadLeadsFromServer(jwt);
+      setAuth({ kind: "ready", leads });
+      if (leads.length > 0 && !leads.some((l) => l.$id === selectedLeadId)) {
+        setSelectedLeadId(leads[0].$id);
+      }
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to refresh leads.");
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const patchLead = async (
+    leadId: string,
+    patch: { status?: LeadStatus; notes?: string; followUpAt?: string }
+  ): Promise<boolean> => {
+    if (auth.kind !== "ready") return false;
+    setMutatingId(leadId);
+    setActionError(null);
+    try {
+      const jwt = await fetchFreshJwt();
+      const res = await fetch(`/api/admin/leads/${encodeURIComponent(leadId)}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${jwt}`,
+        },
+        body: JSON.stringify(patch),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        lead?: LeadRecord;
+        storageMode?: string;
+        detail?: string;
+      };
+      if (!res.ok || !body.lead) {
+        setActionError(body.detail ?? `Could not update lead (HTTP ${res.status}).`);
+        return false;
+      }
+      if (body.storageMode === "message_fallback") {
+        setSchemaFallbackHint(true);
+      }
+      setAuth((prev) =>
+        prev.kind === "ready"
+          ? {
+              kind: "ready",
+              leads: prev.leads.map((item) => (item.$id === leadId ? body.lead! : item)),
+            }
+          : prev
+      );
+      return true;
+    } catch {
+      setActionError("Network or session error while saving. Please refresh and log in if your session expired.");
+      return false;
+    } finally {
+      setMutatingId(null);
+    }
+  };
+
+  const handleDeleteLead = async (leadId: string): Promise<boolean> => {
+    if (auth.kind !== "ready") return false;
+    setMutatingId(leadId);
+    setActionError(null);
+    try {
+      const jwt = await fetchFreshJwt();
+      const res = await fetch(`/api/admin/leads/${encodeURIComponent(leadId)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${jwt}` },
+      });
+      const body = (await res.json().catch(() => ({}))) as { detail?: string };
+      if (!res.ok) {
+        setActionError(body.detail ?? `Could not delete lead (HTTP ${res.status}).`);
+        return false;
+      }
+      setAuth((prev) => {
+        if (prev.kind !== "ready") return prev;
+        const remaining = prev.leads.filter((item) => item.$id !== leadId);
+        if (selectedLeadId === leadId) {
+          setSelectedLeadId(remaining[0]?.$id ?? null);
+        }
+        return { kind: "ready", leads: remaining };
+      });
+      return true;
+    } catch {
+      setActionError("Could not delete lead. Check connection or session.");
+      return false;
+    } finally {
+      setMutatingId(null);
+    }
+  };
+
+  const leads = useMemo(() => (auth.kind === "ready" ? auth.leads : []), [auth]);
+
+  const metrics = useMemo(() => computeLeadMetrics(leads, referenceNowMs), [leads, referenceNowMs]);
+
+  const filteredLeads = useMemo(
+    () =>
+      filterAndSortLeads(leads, {
+        search,
+        status: statusFilter,
+        service: serviceFilter,
+        dateRange: dateFilter,
+        sort: sortOrder,
+        nowMs: referenceNowMs,
+      }),
+    [leads, search, statusFilter, serviceFilter, dateFilter, sortOrder, referenceNowMs]
+  );
+
+  const selectedLead = useMemo(
+    () => leads.find((l) => l.$id === selectedLeadId) ?? null,
+    [leads, selectedLeadId]
+  );
+
+  const handleExportCsv = () => {
+    const csv = buildLeadsCsv(filteredLeads);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const todayPkt = getPktDateKey(Date.now()) || "export";
+    a.href = url;
+    a.download = `abdaal-leads-${todayPkt}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  if (auth.kind === "checking") {
     return (
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
-            {state.total} client message{state.total === 1 ? "" : "s"} · newest first
-          </p>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="min-h-[40px] rounded-full border px-4 py-2 font-mono text-xs"
-            style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
-          >
-            Log out
-          </button>
-        </div>
-        {state.leads.length === 0 && (
-          <p className="rounded-xl border p-4 text-sm" style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}>
-            No client messages yet. When someone sends the form, it will show here.
-          </p>
-        )}
-        {state.leads.map((lead) => {
-          const waDigits = (lead.whatsapp ?? "").replace(/\D/g, "");
-          return (
-            <article
-              key={lead.$id}
-              className="rounded-2xl border p-4 sm:p-5"
-              style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <h2 className="font-display text-lg font-bold" style={{ color: "var(--ink)" }}>
-                  {lead.name}
-                </h2>
-                <span className="rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase" style={{ borderColor: "var(--border)", color: "var(--accent)" }}>
-                  {lead.status} · {lead.service}
-                </span>
-              </div>
-              <p className="mt-1 font-mono text-[11px]" style={{ color: "var(--ink-subtle)" }}>
-                {new Date(lead.$createdAt).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })} PKT
-                {lead.budget ? ` · Budget: ${lead.budget}` : ""}
-              </p>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-                {lead.message}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                {waDigits && lead.whatsapp !== "not-provided" && (
-                  <a
-                    href={`https://wa.me/${waDigits}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] items-center rounded-full px-4 py-2 text-sm font-semibold"
-                    style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
-                  >
-                    WhatsApp {lead.whatsapp}
-                  </a>
-                )}
-                {lead.email && (
-                  <a
-                    href={`mailto:${lead.email}`}
-                    className="inline-flex min-h-[40px] items-center rounded-full border px-4 py-2 text-sm"
-                    style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
-                  >
-                    {lead.email}
-                  </a>
-                )}
-              </div>
-            </article>
-          );
-        })}
+      <div
+        className="mx-auto max-w-md rounded-2xl border p-6 text-center text-sm"
+        style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)", color: "var(--ink-muted)" }}
+      >
+        Checking admin session...
       </div>
     );
   }
 
-  return (
-    <form onSubmit={login} className="space-y-4 rounded-2xl border p-5 sm:p-6" style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}>
-      <div>
-        <label htmlFor="admin-email" className="block font-mono text-xs font-medium" style={{ color: "var(--ink)" }}>
-          Admin Email
-        </label>
-        <input
-          id="admin-email"
-          type="email"
-          required
-          autoComplete="username"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none"
-          style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
-        />
-      </div>
-      <div>
-        <label htmlFor="admin-password" className="block font-mono text-xs font-medium" style={{ color: "var(--ink)" }}>
-          Password
-        </label>
-        <input
-          id="admin-password"
-          type="password"
-          required
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none"
-          style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
-        />
-      </div>
-      {state.kind === "error" && (
-        <p role="alert" className="rounded-xl border p-3 text-sm" style={{ borderColor: "var(--status-danger)", color: "var(--ink)" }}>
-          {state.message}
-        </p>
-      )}
-      {state.kind === "loading" && (
-        <p role="status" className="text-sm" style={{ color: "var(--ink-muted)" }}>{state.message}</p>
-      )}
-      <button
-        type="submit"
-        disabled={state.kind === "loading"}
-        className="min-h-[46px] w-full rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
-        style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
+  if (auth.kind === "logged_out" || auth.kind === "logging_in") {
+    return (
+      <form
+        onSubmit={login}
+        className="mx-auto max-w-md space-y-4 rounded-2xl border p-6 sm:p-7"
+        style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
       >
-        Log in and see client messages
-      </button>
-      <p className="text-xs leading-relaxed" style={{ color: "var(--ink-subtle)" }}>
-        Private page for Abdaal only. No public sign-up.
-      </p>
-    </form>
+        <div>
+          <label htmlFor="admin-email" className="block font-mono text-xs font-medium" style={{ color: "var(--ink)" }}>
+            Admin Email
+          </label>
+          <input
+            id="admin-email"
+            type="email"
+            required
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="alikamboh3543784@gmail.com"
+            className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none"
+            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
+          />
+        </div>
+        <div>
+          <label htmlFor="admin-password" className="block font-mono text-xs font-medium" style={{ color: "var(--ink)" }}>
+            Password
+          </label>
+          <input
+            id="admin-password"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="mt-2 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none"
+            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
+          />
+        </div>
+        {auth.kind === "logged_out" && auth.error && (
+          <p
+            role="alert"
+            className="rounded-xl border p-3 text-sm"
+            style={{ borderColor: "var(--status-danger)", color: "var(--ink)" }}
+          >
+            {auth.error}
+          </p>
+        )}
+        {auth.kind === "logging_in" && (
+          <p role="status" className="text-sm" style={{ color: "var(--ink-muted)" }}>
+            {auth.message}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={auth.kind === "logging_in"}
+          className="min-h-[46px] w-full cursor-pointer rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
+          style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
+        >
+          Log in to CRM Dashboard
+        </button>
+        <p className="text-xs leading-relaxed" style={{ color: "var(--ink-subtle)" }}>
+          Private page for Abdaal only. Protected by Appwrite JWT verification.
+        </p>
+      </form>
+    );
+  }
+
+  const hasActiveFilters =
+    search.trim() !== "" || statusFilter !== "all" || serviceFilter !== "all" || dateFilter !== "all";
+
+  return (
+    <div className="space-y-6">
+      {/* Top Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px]"
+            style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)", color: "var(--accent)" }}
+          >
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--status-success)" }} />
+            Appwrite Live
+          </span>
+          <span className="font-mono text-xs" style={{ color: "var(--ink-muted)" }}>
+            {leads.length} total lead{leads.length === 1 ? "" : "s"}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={refreshing}
+            onClick={() => void handleRefresh()}
+            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs disabled:opacity-50"
+            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--surface)", color: "var(--ink)" }}
+          >
+            <ArrowsClockwise size={14} className={refreshing ? "animate-spin" : ""} />
+            {refreshing ? "Syncing..." : "Refresh"}
+          </button>
+          <button
+            type="button"
+            disabled={filteredLeads.length === 0}
+            onClick={handleExportCsv}
+            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs disabled:opacity-40"
+            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--surface)", color: "var(--ink)" }}
+          >
+            <DownloadSimple size={14} />
+            Export CSV ({filteredLeads.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs"
+            style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
+          >
+            <SignOut size={14} />
+            Log out
+          </button>
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border p-4 sm:p-5" style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}>
+          <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
+            Total Leads
+          </p>
+          <p className="mt-2 font-display text-3xl font-bold" style={{ color: "var(--ink)" }}>
+            {metrics.total}
+          </p>
+          <p className="mt-1 text-xs" style={{ color: "var(--ink-muted)" }}>
+            {metrics.newOpen} awaiting first reply
+          </p>
+        </div>
+
+        <div className="rounded-2xl border p-4 sm:p-5" style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}>
+          <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
+            New Today (PKT)
+          </p>
+          <p className="mt-2 font-display text-3xl font-bold" style={{ color: "var(--accent)" }}>
+            {metrics.newToday}
+          </p>
+          <p className="mt-1 text-xs" style={{ color: "var(--ink-muted)" }}>
+            Date: {todayPkt}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border p-4 sm:p-5" style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}>
+          <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
+            Active Conversations
+          </p>
+          <p className="mt-2 font-display text-3xl font-bold" style={{ color: "var(--ink)" }}>
+            {metrics.contactedActive}
+          </p>
+          <p className="mt-1 text-xs" style={{ color: "var(--ink-muted)" }}>
+            Contacted · In Progress · Quoted
+          </p>
+        </div>
+
+        <div className="rounded-2xl border p-4 sm:p-5" style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}>
+          <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
+            Won &amp; Conversion
+          </p>
+          <p className="mt-2 font-display text-3xl font-bold" style={{ color: "var(--status-success)" }}>
+            {metrics.won}{" "}
+            <span className="font-mono text-base font-medium" style={{ color: "var(--ink-muted)" }}>
+              ({metrics.conversionRatePct}%)
+            </span>
+          </p>
+          <p className="mt-1 text-xs" style={{ color: "var(--ink-muted)" }}>
+            Confirmed closed deals
+          </p>
+        </div>
+      </div>
+
+      {/* Leads by Service Bar Breakdown */}
+      {metrics.byService.length > 0 && (
+        <div
+          className="rounded-2xl border p-4 sm:p-5"
+          style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
+        >
+          <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-subtle)" }}>
+            Leads by Service
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {metrics.byService.map((row) => (
+              <div key={row.service} className="space-y-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium" style={{ color: "var(--ink)" }}>
+                    {row.label}
+                  </span>
+                  <span className="font-mono" style={{ color: "var(--ink-muted)" }}>
+                    {row.count} ({row.pct}%)
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full" style={{ backgroundColor: "var(--bg-recessed)" }}>
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{ width: `${Math.max(row.pct, 6)}%`, backgroundColor: "var(--accent)" }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Alerts / Fallback Hint */}
+      {actionError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-xl border p-3.5 text-sm"
+          style={{ borderColor: "var(--status-danger)", backgroundColor: "var(--surface)", color: "var(--ink)" }}
+        >
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="cursor-pointer font-mono text-xs underline"
+            style={{ color: "var(--ink-muted)" }}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {schemaFallbackHint && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 text-xs"
+          style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--surface)", color: "var(--ink-muted)" }}
+        >
+          <span>
+            Note &amp; follow-up saved safely inside Appwrite! Optional upgrade: add string columns{" "}
+            <code className="font-mono">notes</code> and <code className="font-mono">followUpAt</code> to{" "}
+            <code className="font-mono">abdaal_me / leads</code> in Appwrite Console whenever convenient.
+          </span>
+          <button
+            type="button"
+            onClick={() => setSchemaFallbackHint(false)}
+            className="cursor-pointer font-mono underline"
+          >
+            Got it
+          </button>
+        </div>
+      )}
+
+      {/* Pipeline Tabs */}
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter leads by status">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={statusFilter === "all"}
+          onClick={() => setStatusFilter("all")}
+          className="cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium"
+          style={
+            statusFilter === "all"
+              ? { backgroundColor: "var(--accent)", borderColor: "var(--accent)", color: "var(--accent-ink)" }
+              : { borderColor: "var(--border)", backgroundColor: "var(--surface)", color: "var(--ink-muted)" }
+          }
+        >
+          All ({metrics.total})
+        </button>
+        {LEAD_STATUSES.map((st) => {
+          const active = statusFilter === st;
+          return (
+            <button
+              key={st}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setStatusFilter(st)}
+              className="cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium"
+              style={
+                active
+                  ? { backgroundColor: "var(--accent)", borderColor: "var(--accent)", color: "var(--accent-ink)" }
+                  : { borderColor: "var(--border)", backgroundColor: "var(--surface)", color: "var(--ink-muted)" }
+              }
+            >
+              {LEAD_STATUS_META[st].label} ({metrics.byStatus[st]})
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Search & Filter Toolbar */}
+      <div
+        className="grid grid-cols-1 gap-3 rounded-2xl border p-4 sm:grid-cols-2 lg:grid-cols-12"
+        style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}
+      >
+        <div className="relative lg:col-span-5">
+          <MagnifyingGlass
+            size={16}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2"
+            style={{ color: "var(--ink-subtle)" }}
+          />
+          <input
+            type="search"
+            aria-label="Search leads"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search name, WhatsApp, email, message, notes..."
+            className="min-h-[42px] w-full rounded-xl border pl-10 pr-3.5 text-sm outline-none"
+            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
+          />
+        </div>
+
+        <div className="lg:col-span-3">
+          <select
+            aria-label="Filter by service"
+            value={serviceFilter}
+            onChange={(e) => setServiceFilter(e.target.value)}
+            className="min-h-[42px] w-full rounded-xl border px-3 text-sm outline-none"
+            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
+          >
+            <option value="all">All Services</option>
+            {Object.entries(SERVICE_LABELS_CRM).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="lg:col-span-2">
+          <select
+            aria-label="Filter by date"
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value as LeadDateFilter)}
+            className="min-h-[42px] w-full rounded-xl border px-3 text-sm outline-none"
+            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
+          >
+            <option value="all">All dates</option>
+            <option value="today">Today (PKT)</option>
+            <option value="week">Last 7 days</option>
+            <option value="month">Last 30 days</option>
+          </select>
+        </div>
+
+        <div className="lg:col-span-2">
+          <select
+            aria-label="Sort leads"
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value as LeadSortOrder)}
+            className="min-h-[42px] w-full rounded-xl border px-3 text-sm outline-none"
+            style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--bg-recessed)", color: "var(--ink)" }}
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="followup">Follow-up soonest</option>
+          </select>
+        </div>
+      </div>
+
+      {hasActiveFilters && (
+        <div className="flex items-center justify-between text-xs" style={{ color: "var(--ink-muted)" }}>
+          <span>
+            Showing {filteredLeads.length} of {leads.length} leads
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setSearch("");
+              setStatusFilter("all");
+              setServiceFilter("all");
+              setDateFilter("all");
+            }}
+            className="cursor-pointer font-mono underline"
+            style={{ color: "var(--accent)" }}
+          >
+            Clear all filters
+          </button>
+        </div>
+      )}
+
+      {/* Main Split: Lead List + Sticky Inspector */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className={selectedLead ? "order-2 space-y-3 lg:order-1 lg:col-span-7" : "space-y-3 lg:col-span-12"}>
+          {filteredLeads.length === 0 ? (
+            <div
+              className="rounded-2xl border p-8 text-center text-sm"
+              style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)", color: "var(--ink-muted)" }}
+            >
+              {leads.length === 0
+                ? "No client inquiries yet. Incoming messages from abdaal.me will appear here."
+                : "No leads match your current filters."}
+            </div>
+          ) : (
+            filteredLeads.map((lead) => {
+              const st = normalizeLeadStatus(lead.status);
+              const isSelected = selectedLead?.$id === lead.$id;
+              const waUrl = buildPoliteWhatsAppReplyUrl(lead);
+              const serviceLabel = SERVICE_LABELS_CRM[lead.service] ?? lead.service;
+              const followDue = Boolean(lead.followUpAt && lead.followUpAt <= todayPkt);
+
+              return (
+                <article
+                  key={lead.$id}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedLeadId(lead.$id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedLeadId(lead.$id);
+                    }
+                  }}
+                  className="cursor-pointer rounded-2xl border p-4 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent)] sm:p-5"
+                  style={{
+                    borderColor: isSelected ? "var(--accent)" : "var(--border)",
+                    backgroundColor: "var(--surface)",
+                  }}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="truncate font-display text-lg font-bold" style={{ color: "var(--ink)" }}>
+                        {lead.name}
+                      </h3>
+                      <p className="mt-0.5 font-mono text-[11px]" style={{ color: "var(--ink-subtle)" }}>
+                        {new Date(lead.$createdAt).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })} PKT
+                        {lead.budget ? ` · ${lead.budget}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className="rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase"
+                        style={statusBadgeStyle(st)}
+                      >
+                        {LEAD_STATUS_META[st].label}
+                      </span>
+                      <span
+                        className="rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase"
+                        style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
+                      >
+                        {serviceLabel}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+                    {lead.message}
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3" style={{ borderColor: "var(--border)" }}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {waUrl && (
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-full px-3 py-1 text-xs font-bold"
+                          style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
+                        >
+                          <WhatsappLogo size={14} weight="bold" />
+                          WhatsApp
+                        </a>
+                      )}
+                      {st === "new" && (
+                        <button
+                          type="button"
+                          disabled={mutatingId === lead.$id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void patchLead(lead.$id, { status: "contacted" });
+                          }}
+                          className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium disabled:opacity-50"
+                          style={{ borderColor: "var(--border-strong)", color: "var(--ink)" }}
+                        >
+                          <CheckCircle size={13} />
+                          Mark Contacted
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 font-mono text-[11px]">
+                      {lead.followUpAt && (
+                        <span
+                          className="inline-flex items-center gap-1 rounded-md px-2 py-0.5"
+                          style={{
+                            color: followDue ? "var(--status-warning)" : "var(--ink-subtle)",
+                            backgroundColor: "var(--bg-recessed)",
+                          }}
+                        >
+                          <CalendarBlank size={12} />
+                          {lead.followUpAt}
+                        </span>
+                      )}
+                      {lead.notes && (
+                        <span style={{ color: "var(--accent)" }}>Has note</span>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+
+        {/* Detail Inspector */}
+        {selectedLead && (
+          <div className="order-1 lg:sticky lg:top-24 lg:order-2 lg:col-span-5">
+            <LeadDetailPanel
+              key={`${selectedLead.$id}-${selectedLead.notes ?? ""}-${selectedLead.followUpAt ?? ""}`}
+              lead={selectedLead}
+              todayPkt={todayPkt}
+              busy={mutatingId === selectedLead.$id}
+              onClose={() => setSelectedLeadId(null)}
+              onStatusChange={async (id, nextStatus) => {
+                await patchLead(id, { status: nextStatus });
+              }}
+              onSaveNotesAndFollowUp={(id, nextNotes, nextFollowUp) =>
+                patchLead(id, { notes: nextNotes, followUpAt: nextFollowUp })
+              }
+              onDelete={handleDeleteLead}
+            />
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
