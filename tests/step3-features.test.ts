@@ -14,7 +14,9 @@ import { FAQS_CATALOG, FEATURED_HOME_FAQS } from "../src/data/faqs.ts";
 import { FEATURED_HOME_SERVICES, SERVICES_CATALOG } from "../src/data/services.ts";
 import { SERVICE_OPTIONS } from "../src/lib/contact-client.ts";
 import { PROFILE } from "../src/data/profile.ts";
+import { PROJECTS } from "../src/data/projects.ts";
 import { resolveAppwriteConfig } from "../src/lib/appwrite.ts";
+import { buildProjectJsonLd, getProjectSeoMeta } from "../src/lib/seo-project.ts";
 
 test("Overdue follow-up logic respects active statuses vs closed/spam/trash", () => {
   const todayPkt = "2026-12-30";
@@ -156,4 +158,21 @@ test("Shared services, FAQ catalogs, and public options remove tuition and map t
     "Old WhatsApp number must not remain in FAQs"
   );
   assert.equal(resolveAppwriteConfig({}).adminEmail, "alikamboh3543784@gmail.com");
+});
+
+test("Every project builds complete Schema.org JSON-LD, breadcrumbs, and OG metadata", () => {
+  assert.equal(PROJECTS.length, 10);
+  for (const project of PROJECTS) {
+    const seo = getProjectSeoMeta(project);
+    assert.ok(seo.title.includes(project.shortTitle));
+    assert.ok(seo.description.length >= 40);
+    assert.ok(seo.keywords.includes("Ibrahim Abdaal"));
+    assert.ok(seo.ogImage.startsWith("/"));
+
+    const parsed = JSON.parse(buildProjectJsonLd(project));
+    assert.equal(Array.isArray(parsed["@graph"]), true);
+    assert.equal(parsed["@graph"].length, 2);
+    assert.equal(parsed["@graph"][1]["@type"], "BreadcrumbList");
+    assert.equal(parsed["@graph"][1].itemListElement.length, 3);
+  }
 });

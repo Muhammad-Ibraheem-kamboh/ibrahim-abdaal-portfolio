@@ -5,6 +5,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { PROJECTS, getAdjacentProjects, getProjectBySlug } from "@/data/projects";
+import { buildProjectJsonLd, getProjectSeoMeta } from "@/lib/seo-project";
 import { DoubleBezel } from "@/components/ui/DoubleBezel";
 import { ButtonInButton } from "@/components/ui/ButtonInButton";
 import { PrivateRepoButton } from "@/components/work/PrivateRepoButton";
@@ -28,18 +29,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const project = getProjectBySlug(slug);
   if (!project) return {};
 
+  const seo = getProjectSeoMeta(project);
+
   return {
-    title: project.shortTitle,
-    description: project.subtitle,
+    title: seo.title,
+    description: seo.description,
+    keywords: seo.keywords,
     alternates: {
       canonical: `/work/${project.slug}`,
     },
     openGraph: {
-      title: `${project.shortTitle} | Ibrahim Abdaal`,
-      description: project.subtitle,
+      title: `${seo.title} | Ibrahim Abdaal`,
+      description: seo.description,
       url: `/work/${project.slug}`,
       type: "article",
-      images: project.previewImage ? [{ url: project.previewImage, alt: project.title }] : undefined,
+      images: [{ url: seo.ogImage, alt: project.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${seo.title} | Ibrahim Abdaal`,
+      description: seo.description,
+      images: [seo.ogImage],
     },
   };
 }
@@ -53,9 +63,11 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   }
 
   const { prev, next } = getAdjacentProjects(project.slug);
+  const projectJsonLd = buildProjectJsonLd(project);
 
   return (
     <article className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: projectJsonLd }} />
       {/* Breadcrumb Back */}
       <Link
         href="/work"
